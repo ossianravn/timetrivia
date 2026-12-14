@@ -276,6 +276,16 @@ export default {
         else navigator.clipboard?.writeText(text).then(done, done);
       }
     }
+    // Lock answers the finger lifting on it. The browser drops the click of a tap that comes just
+    // after a flick of the list, and a placement must never be lost that way.
+    let armed = false;
+    function onCardDown(e) {
+      armed = Boolean(e.target.closest('.lock:not(.verdict):not(:disabled)'));
+    }
+    function onCardUp(e) {
+      if (armed && e.target.closest('.lock:not(.verdict)')) lock();
+      armed = false;
+    }
     // A tap during a resolve skips to its end.
     function onDown() {
       if (busy && skip) skip();
@@ -295,6 +305,8 @@ export default {
 
     listEl.addEventListener('click', onListClick);
     cardEl.addEventListener('click', onCardClick);
+    cardEl.addEventListener('pointerdown', onCardDown);
+    cardEl.addEventListener('pointerup', onCardUp);
     root.addEventListener('pointerdown', onDown);
     window.addEventListener('keydown', onKey);
 
