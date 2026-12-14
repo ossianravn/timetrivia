@@ -46,9 +46,9 @@ The notes' layout, built as print. **The timeline is a ruled vertical list; the 
 
 - **Structure.** Paper edge to edge. A thin ink rail runs down the screen. Each placed card is one row on it: the year in large serif numerals, the title beside it, a dot in the category's colour on the rail. No boxes around anything. The hand card is the one object on the screen: an ink-black card docked at the bottom.
 - **Placing.** Every boundary between two rows is a gap with a mark on the rail. Tapping near a boundary opens it and shows the hand card there as a slip with an empty year. Tapping elsewhere moves it. Lock is a button in the dock.
-- **Right.** The slip becomes a printed row: the year sets itself in, the dot fills.
-- **Wrong.** The slip is crossed, then runs along the rail to its true gap while the list scrolls with it.
-- **A long timeline.** Forty rows of 52 points are three screens; a flick or two reaches any gap.
+- **Right.** The Lock button turns into a tick on green and the slip becomes a printed row: the year sets itself in.
+- **Wrong.** The Lock button turns into a cross on red, the slip is marked, then it runs along the rail to its true gap while the list scrolls with it.
+- **A long timeline.** From twelve cards the rows tighten to 44 points, so forty rows are three screens; a flick or two reaches any gap.
 - **Type and voice.** Newsreader for years and titles. Sound is paper and wood: soft, dry, low.
 - **What carries it.** Typography and restraint, as in NYT Games.
 - **Its weakness.** It is the closest to a document. It has to earn "game" through the size of the years, the black card and the movement.
@@ -68,7 +68,7 @@ A gallery wall. **The timeline is a row of plates you pan sideways; the card is 
 
 ### C, the reel
 
-A reel behind a fixed card. **Scrolling the timeline is choosing; there is nothing to tap.**
+A reel behind a fixed card. **Scrolling the timeline is choosing; the card always sits in a gap.**
 
 - **Structure.** The screen is three bands. The top band is the card before the gap, the bottom band the card after it, each filling the width in its category's colour with its year very large. Between them sits the hand card on paper. A slim strip down the right edge shows every card as a tick and where the hand card is.
 - **Placing.** Drag the timeline up or down behind the hand card; it snaps so the card always sits in a gap. A flick runs several steps. Tapping the top band steps earlier, the bottom band later. Dragging on the strip jumps. Lock is the wide button under the hand card.
@@ -90,7 +90,7 @@ The eight tests from Sevens' brief, for this game:
 5. **Across-the-room test.** Right and wrong can be told apart at three metres.
 6. **Thumb test.** On a real phone in one hand, choosing and locking are within reach, and a touch is answered within a tenth of a second.
 7. **Eyes-closed test.** With sound on and eyes shut, a run still makes sense: a step, a lock, right or wrong, the end.
-8. **Worst-case test.** The longest Danish title and clue, a year like "ca. 2560 f.Kr.", three cards of the same year together, and a timeline of 39 cards on a 360×640 screen.
+8. **Worst-case test.** The longest Danish title and clue, a year like "ca. 2600 f.Kr.", three cards of the same year together, and a timeline of 39 cards on a 360×640 screen.
 
 ## 5. Trying them
 
@@ -100,6 +100,23 @@ python prototypes/serve.py
 
 Port 4833. The dark line at the top of the screen opens the prototype's switches: direction, Endless or Daily, English or Danish, a timeline that starts with 1, 13 or 39 cards, sound, and reduced movement. The same switches are in the address: `?variant=B&mode=daily&lang=da&fill=38&sound=1`.
 
-## 6. Outcome
+## 6. What building them showed
+
+All three are built and play a whole Endless run and a whole Daily, in English and Danish. Each was driven with real taps and drags in a phone-sized headless browser at 390×844 and 360×640, with 39 cards on the timeline and with reduced movement, and B also in a 1280×800 window. The screenshots were read against the tests above.
+
+| | Timeline cards in view on a phone | Reaching a far gap | What showed up |
+| - | - | - | - |
+| A, the rail | About nine rows; six on a 360×640 screen | Scroll the list, then tap | The docked card takes 262 points, which is 43% of the smallest screen. From twelve cards the rows drop what the year marks |
+| B, the wall | Three to four plates | Pan the row, or drag the strip | Most placements after the first few need a pan. A carried plate must pass a neighbour's centre before the gap moves. The smallest plates drop what the year marks |
+| C, the reel | The two neighbours | Flick, or drag the strip | The card always sits in a gap, so Lock is live before the player has chosen. Only the first card says that the timeline can be dragged |
+
+Three things a headless browser cannot settle are left for the phone: how each direction sounds, how it feels under a thumb, and iOS Safari. Three cards of the same year together were not tried either; the 40 cards hold one such pair (1989).
+
+Two findings that belong to the game whichever direction wins:
+
+- **A tap just after a flick loses its click.** Chromium drops the click of a tap that follows a quick drag or a flick, so a Lock that waited for a click did nothing after the timeline had been flicked. In all three prototypes Lock now answers the finger lifting; the real build does the same for every control.
+- **The category colours are stand-ins.** Sage was lightened so ink text reads on it (4.9:1), and every colour now takes either ink or paper text at 4.5:1 or better. Ochre is still too light to be a mark on paper (2.8:1, where 3:1 is the floor). The palette is chosen with the direction.
+
+## 7. Outcome
 
 To be written when Ossian has tried them on his phone.

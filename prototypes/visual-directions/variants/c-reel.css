@@ -1,0 +1,188 @@
+/* PROTOTYPE. Direction C, the reel: the timeline is a reel of full-width bands that runs behind
+   the card in hand. The band above the card is the card before the gap, the band below it the card
+   after; scrolling the reel is choosing. A strip down the right edge is the whole timeline. */
+
+.reel-c {
+  --strip: 22px;
+  --bh: 200px; /* a band's height, set from the screen's height in c-reel.js */
+  --ys: 80px; /* the size a year is set in */
+  --ts: 22px; /* the size a title is set in */
+  --px: 20px;
+  --pt: 14px;
+  --cap: #26221d; /* the two ends of the reel */
+  --serif: 'Source Serif 4', Georgia, serif;
+  position: absolute; inset: 0; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--strip); grid-template-rows: var(--bh) minmax(0, 1fr) var(--bh);
+  background: var(--cap); color: var(--ink);
+  touch-action: none; cursor: grab;
+}
+.reel-c.short { --px: 18px; --pt: 12px; }
+.reel-c.dragging { cursor: grabbing; }
+
+/* A category is a colour and the colour its text is set in: ink or paper, whichever reads. */
+.reel-c [data-cat='inv'] { --c: var(--inv); --on: var(--ink); --tint: #e3b765; }
+.reel-c [data-cat='sci'] { --c: var(--sci); --on: var(--paper); --tint: #93b9dc; }
+.reel-c [data-cat='his'] { --c: var(--his); --on: var(--paper); --tint: #e3936e; }
+.reel-c [data-cat='art'] { --c: var(--art); --on: var(--paper); --tint: #c9a0cd; }
+.reel-c [data-cat='obj'] { --c: #6a917c; --on: var(--ink); --tint: #a3c7b3; } /* the shared sage, a step lighter: ink reads on it */
+
+/* ----- the reel: two windows onto one run of bands, one above the card and one below ----- */
+
+.reel-c .win { position: relative; grid-column: 1; overflow: hidden; background: var(--cap); }
+.reel-c .win.top { grid-row: 1; }
+.reel-c .win.bot { grid-row: 3; }
+.reel-c .track { will-change: transform; }
+.reel-c .win.press .track { filter: brightness(0.94); }
+.reel-c .band { position: relative; height: var(--bh); padding: var(--pt) var(--px) 0; overflow: hidden; background: var(--c); color: var(--on); box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.16); }
+.reel-c .band.cap { --c: var(--cap); --on: var(--paper); box-shadow: none; }
+.reel-c .capt { padding-top: calc(20px + var(--ys) * 0.2); font: 700 calc(var(--ys) * 0.44)/1 var(--serif); letter-spacing: -0.01em; }
+
+/* A category's name, a year and a title are set the same way on a band and on the card, so the card can become a band. */
+.reel-c .cat { height: 16px; margin-bottom: 4px; font: 600 13px/16px var(--sans); white-space: nowrap; }
+.reel-c .yr { display: flex; align-items: flex-end; height: calc(var(--ys) * 0.92); font: 800 var(--ys)/0.92 var(--serif); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.reel-c .yv { position: relative; display: flex; align-items: flex-end; gap: 0.09em; height: 100%; }
+.reel-c .yv small { position: relative; padding-bottom: calc(var(--ys) * 0.1); font: 600 calc(var(--ys) * 0.21)/1 var(--sans); }
+.reel-c .num { position: relative; display: flex; }
+.reel-c .ttl { margin-top: calc(var(--ys) * 0.07); font: 600 var(--ts)/1.16 var(--serif); letter-spacing: -0.005em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; }
+.reel-c .ttl i { font: normal 500 max(12.5px, 0.64em)/1 var(--sans); letter-spacing: 0; white-space: nowrap; }
+
+/* A missed card keeps its mark: a ring with a cross at the end of the year's line. */
+.reel-c .x { flex: none; margin-left: auto; margin-bottom: calc(var(--ys) * 0.1); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor; }
+
+/* The first placement of a run names its two places. */
+.reel-c .pill { position: absolute; right: 14px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 15px 0 10px; border-radius: 18px; background: var(--paper); color: var(--ink); font: 600 14.5px/1 var(--sans); }
+
+/* ----- the card in hand: paper between the two bands ----- */
+
+.reel-c .hand { position: relative; grid-column: 1; grid-row: 2; z-index: 2; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.22), 0 0 26px rgb(0 0 0 / 0.4); }
+.reel-c .sheet { position: absolute; inset: 0; background: var(--paper); color: var(--ink); transition: color 0.2s 0.06s; }
+.reel-c .flood { position: absolute; inset: 0; background: var(--c); clip-path: circle(0% at 26% 16%); transition: clip-path 0.62s cubic-bezier(0.25, 0.7, 0.2, 1); }
+.reel-c .sheet.set { color: var(--on); }
+.reel-c .sheet.set .flood { clip-path: circle(150% at 26% 16%); }
+.reel-c .body { position: relative; height: 100%; display: flex; flex-direction: column; padding: var(--pt) var(--px) 16px; }
+.reel-c.short .body { padding-bottom: 12px; }
+
+/* The place the year will be set in: a plate in the category's colour, as tall as a year. */
+.reel-c .sheet .yv { min-width: 2.3em; color: var(--on); }
+.reel-c .plate { position: absolute; inset: 0; border-radius: 8px; background: var(--c); transition: opacity 0.2s; }
+.reel-c .sheet .cat { color: var(--ink-2); transition: color 0.2s 0.06s; }
+.reel-c .sheet.set .cat { color: inherit; }
+.reel-c .sheet.marked .plate { opacity: 0; }
+.reel-c .sheet.marked .yv { color: inherit; }
+.reel-c .sheet .x { color: var(--wrong); }
+.reel-c .sheet.set .x { color: inherit; }
+
+/* The year rolls in, a digit a drum. */
+.reel-c .cell { display: block; height: 0.92em; overflow: hidden; }
+.reel-c .col { display: block; transform: translateY(-66.667%); }
+.reel-c .col b { display: block; height: 0.92em; font-weight: inherit; }
+.reel-c .sheet.shown .col { animation: c-roll 0.68s cubic-bezier(0.18, 0.85, 0.2, 1) both; animation-delay: calc(var(--i) * 65ms); }
+
+.reel-c .txt { flex: 1; min-height: 0; display: grid; align-content: start; margin-top: 10px; }
+.reel-c .txt p { grid-area: 1 / 1; margin: 0; max-width: 34em; font: 400 16px/1.38 var(--sans); transition: opacity 0.2s; }
+.reel-c.short .txt { margin-top: 7px; }
+.reel-c.short .txt p { font-size: 14.5px; line-height: 1.34; }
+.reel-c .fact { opacity: 0; }
+.reel-c .sheet.shown .clue { opacity: 0; }
+.reel-c .sheet.shown .fact { opacity: 1; transition-delay: 0.16s; }
+
+.reel-c .lock { flex: none; display: grid; place-items: center; height: 56px; border-radius: 15px; background: var(--ink); color: var(--paper); font: 600 17px/1 var(--sans); transition: transform 0.12s, background-color 0.18s; }
+.reel-c.short .lock { height: 52px; }
+.reel-c .lock:active { transform: scale(0.975); background: #3a342e; }
+.reel-c .lock.verdict { pointer-events: none; color: #fff; }
+.reel-c .lock.right { background: var(--right); }
+.reel-c .lock.wrong { background: var(--wrong); }
+.reel-c .sheet.set .lock.verdict { box-shadow: 0 0 0 2px var(--paper); }
+.reel-c .lock.verdict svg { animation: c-pop 0.36s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+
+/* A card arrives, is marked, lands, and leaves for the reel. */
+.reel-c .sheet.in .body > * { animation: c-in 0.44s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.reel-c .sheet.in .body > :nth-child(3) { animation-delay: 0.04s; }
+.reel-c .sheet.in .body > :nth-child(4) { animation-delay: 0.08s; }
+.reel-c .sheet.in .body > :nth-child(5) { animation-delay: 0.12s; }
+.reel-c .sheet.no .body { animation: c-no 0.42s cubic-bezier(0.3, 0.6, 0.4, 1); }
+.reel-c .sheet.landed .body { animation: c-land 0.46s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.reel-c .sheet.leave { pointer-events: none; }
+.reel-c .sheet.leave .txt, .reel-c .sheet.leave .lock { opacity: 0; transition: opacity 0.12s; }
+
+/* ----- state: three lives and the score, or the Daily's ten squares, on paper whatever is behind ----- */
+
+.reel-c .hud { position: absolute; top: 9px; right: 12px; z-index: 4; display: grid; grid-template-columns: auto auto; align-items: center; justify-items: end; gap: 4px 9px; padding: 5px 9px; border-radius: 12px; background: var(--paper); color: var(--ink); pointer-events: none; }
+.reel-c .lives { display: flex; gap: 5px; }
+.reel-c .lives i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.reel-c .lives i.gone { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(30 27 24 / 0.42); transform: scale(0.84); }
+.reel-c .lives i.just { animation: c-gone 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.reel-c .score { min-width: 1ch; text-align: right; font: 800 21px/1 var(--serif); font-variant-numeric: lining-nums; }
+.reel-c .score.bump { animation: c-pop 0.38s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.reel-c .streak { grid-column: 1 / -1; font: 600 11.5px/1 var(--sans); color: var(--ink-2); }
+.reel-c .squares { display: grid; grid-template-columns: repeat(5, 13px); gap: 3px; }
+.reel-c .squares i { position: relative; width: 13px; height: 13px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgb(30 27 24 / 0.3); }
+.reel-c .squares i.right { background: var(--right); box-shadow: none; }
+.reel-c .squares i.near { background: #e0a030; box-shadow: none; border-radius: 50%; }
+.reel-c .squares i.miss { box-shadow: inset 0 0 0 1.5px var(--wrong); }
+.reel-c .squares i.miss::before, .reel-c .squares i.miss::after { content: ''; position: absolute; left: 50%; top: 50%; width: 62%; height: 1.5px; background: var(--wrong); transform: translate(-50%, -50%) rotate(45deg); }
+.reel-c .squares i.miss::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.reel-c .squares i.just { animation: c-pop 0.38s cubic-bezier(0.3, 1.7, 0.5, 1); }
+
+/* ----- the strip: every card a tick, and where the card in hand is ----- */
+
+.reel-c .strip { position: relative; grid-column: 2; grid-row: 1 / -1; z-index: 3; background: #16130f; touch-action: none; cursor: ns-resize; }
+.reel-c .strip::before { content: ''; position: absolute; inset: 0 0 0 -22px; } /* a wider place to put a thumb */
+.reel-c .ticks i { position: absolute; left: 6px; right: 6px; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--tint); }
+.reel-c .mark { position: absolute; top: 0; left: 3px; right: 3px; height: 5px; margin-top: -2.5px; border-radius: 3px; background: var(--paper); will-change: transform; }
+
+/* ----- the end: the whole reel to look back through, and the result where the card was ----- */
+
+.reel-c .end { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--cap); cursor: default; animation: c-end 0.44s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+.reel-c .roll { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+.reel-c .roll::-webkit-scrollbar { display: none; }
+/* A short timeline stands on the result, its bands a little taller; a long one scrolls. */
+.reel-c .row { --ys: 28px; --ts: 16px; flex: 1 0 auto; display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 60px; max-height: 92px; padding: 8px 18px; background: var(--c); color: var(--on); box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.16); }
+.reel-c .row:first-child { margin-top: auto; }
+.reel-c .row .yv small { padding-bottom: 3px; font-size: 11px; }
+.reel-c .row .ttl { margin: 0; }
+.reel-c .row .x { margin: 0; }
+.reel-c .res { position: relative; flex: none; padding: 14px 20px 18px; background: var(--paper); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.22), 0 0 26px rgb(0 0 0 / 0.4); }
+.reel-c .big { display: flex; align-items: baseline; gap: 12px; }
+.reel-c .big b { font: 800 92px/0.9 var(--serif); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+.reel-c .big span { font: 500 16px/1.2 var(--sans); color: var(--ink-2); }
+.reel-c .sub { margin: 8px 0 0; font: 500 15px/1.2 var(--sans); color: var(--ink-2); }
+.reel-c .sub em { font-style: normal; font-weight: 700; color: var(--ink); }
+.reel-c .res .squares { grid-template-columns: repeat(10, 18px); gap: 5px; margin-top: 12px; }
+.reel-c .res .squares i { width: 18px; height: 18px; border-radius: 4px; }
+.reel-c .res .squares i.near { border-radius: 50%; }
+.reel-c .res .squares i.miss::before, .reel-c .res .squares i.miss::after { height: 2px; }
+.reel-c .acts { display: flex; gap: 10px; margin-top: 16px; }
+.reel-c .acts button { flex: 1; height: 56px; border-radius: 15px; background: var(--ink); color: var(--paper); font: 600 17px/1 var(--sans); transition: transform 0.12s; }
+.reel-c .acts button:active { transform: scale(0.975); }
+.reel-c .acts .second { flex: none; min-width: 108px; padding: 0 22px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+
+@keyframes c-roll { from { transform: translateY(34%); } }
+@keyframes c-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes c-pop { from { transform: scale(0.4); opacity: 0; } }
+@keyframes c-no { 20% { transform: translateX(-8px); } 42% { transform: translateX(7px); } 64% { transform: translateX(-4px); } 84% { transform: translateX(2px); } }
+@keyframes c-land { from { transform: translateY(-12px) scale(1.012); } }
+@keyframes c-gone { from { background: var(--wrong); transform: scale(1.5); box-shadow: none; } }
+@keyframes c-end { from { opacity: 0; transform: translateY(28px); } }
+@keyframes c-fade { from { opacity: 0; } }
+
+/* Reduced movement: nothing travels, things change with a short fade. */
+html[data-motion='off'] .reel-c .flood { clip-path: none; opacity: 0; transition: opacity 0.2s; }
+html[data-motion='off'] .reel-c .sheet.set .flood { clip-path: none; opacity: 1; }
+html[data-motion='off'] .reel-c .sheet.shown .col,
+html[data-motion='off'] .reel-c .sheet.in .body > *,
+html[data-motion='off'] .reel-c .lock.verdict svg,
+html[data-motion='off'] .reel-c .score.bump,
+html[data-motion='off'] .reel-c .squares i.just,
+html[data-motion='off'] .reel-c .lives i.just,
+html[data-motion='off'] .reel-c .end { animation: c-fade 0.2s both; animation-delay: 0s; }
+html[data-motion='off'] .reel-c .sheet.no .body,
+html[data-motion='off'] .reel-c .sheet.landed .body { animation: none; }
+html[data-motion='off'] .reel-c .lock, html[data-motion='off'] .reel-c .acts button { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reel-c .flood { clip-path: none; opacity: 0; transition: opacity 0.2s; }
+  .reel-c .sheet.set .flood { clip-path: none; opacity: 1; }
+  .reel-c .sheet.shown .col, .reel-c .sheet.in .body > *, .reel-c .lock.verdict svg, .reel-c .score.bump, .reel-c .squares i.just, .reel-c .lives i.just, .reel-c .end { animation: c-fade 0.2s both; animation-delay: 0s; }
+  .reel-c .sheet.no .body, .reel-c .sheet.landed .body { animation: none; }
+  .reel-c .lock, .reel-c .acts button { transition: none; }
+}
