@@ -1,0 +1,30 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throwaway. Three structurally different play screens for TimeTrivia on one page:
+  ?variant=A|B|C. Also ?mode=endless|daily, ?lang=en|da, ?fill=0|12|38 (cards already on the
+  timeline), ?deck=all|inv|sci|his|art|obj, ?seed=<number>, ?sound=1, ?motion=off.
+  The brief is .dev-docs/design/visual-direction.md.
+  Run:  python prototypes/serve.py
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16130f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>TimeTrivia prototype</title>
+  <link rel="preload" href="fonts/InstrumentSans.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="shared/base.css" />
+  <link rel="stylesheet" id="variant-css" />
+</head>
+<body>
+  <div id="stage">
+    <div id="phone">
+      <div id="switcher" role="toolbar" aria-label="Prototype controls"></div>
+      <div id="app"></div>
+    </div>
+  </div>
+  <script type="module" src="shared/switcher.js"></script>
+</body>
+</html>

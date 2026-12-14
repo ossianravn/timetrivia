@@ -2,7 +2,7 @@
 
 TimeTrivia is a history game for the phone. You are handed one card at a time (an invention, an event, a work of art) with its year hidden, and you put it where it belongs on a growing timeline. A right placement shows the year and stays. A wrong one costs a life and slides to its true place, so you see what it came after and before.
 
-Status, 2026-12-14: **draft 0.2.** Nothing is built. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and five open questions that can wait.
+Status, 2026-12-14: **draft 0.3.** The first milestone (M0, the feel) is under way: the design brief and three prototypes of the play screen exist, and Ossian's pick is what closes it. The game itself is not built. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and five open questions that can wait.
 
 Source: [the notes](notes.md). The approach follows the sibling apps Wassup, Sevens and What Player wherever it fits: the stack, the hosting, prototypes before features, and a card bank that is written by a model and read by the founder.
 
@@ -266,13 +266,13 @@ Two lessons from the sibling apps shape how that is built:
 - **Cream cards on a cream page read as a web page.** It is point 6 of what went wrong on What Player, recorded in Sevens' design brief: white or cream cards, hairlines and grey secondary text look like a booking form. The archive look has to pass the same eight tests Sevens' direction did (three-skin, side-by-side, name-off, squint, across-the-room, thumb, eyes-closed, worst-case).
 - **The charm comes from type, drawing and the objects themselves.** The only number on a card is its year. Accession numbers, stamps, plate marks and catalogue codes stay out.
 
-So the look is a starting point, and the structure is what M0 settles: three working prototypes of the play screen that differ in how the timeline is held and how a card is placed, and Ossian picks one on his own phone. Candidates, to be fixed in a short design brief before M0:
+So the look is a starting point, and the structure is what M0 settles: three working prototypes of the play screen that differ in how the timeline is held and how a card is placed, and Ossian picks one on his own phone. The [design brief](design/visual-direction.md) describes the three and how they are judged; all three are built in `prototypes/visual-directions`:
 
 | Direction | The play screen is |
 | - | - |
-| A, the rail | The notes' layout. The timeline is a ruled vertical list of compact cards, the gaps are the buttons, and the hand card sits in a dock at the bottom |
-| B, the table | Cards are objects on a surface. The hand card is picked up and carried, and gaps open under it |
-| C, earlier or later | Two timeline cards fill the screen: the neighbours of the gap in question. The hand card steps earlier or later between them, and a small drawn strip shows the whole timeline |
+| A, the rail | The notes' layout. The timeline is a ruled vertical list, the gaps between its rows are the buttons, and the hand card is an ink-black card docked at the bottom |
+| B, the wall | A gallery wall in the hand card's category colour. The timeline is a row of paper plates hung from a rail; the hand card is picked up and carried into the row, and the plates part under it |
+| C, the reel | Three bands: the card before the gap, the hand card, the card after it. Scrolling the timeline behind the hand card is choosing, and a strip down the edge shows the whole timeline |
 
 ### 8.2 Views
 

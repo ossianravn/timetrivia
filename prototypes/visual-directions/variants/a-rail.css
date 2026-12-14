@@ -1,0 +1,147 @@
+/* PROTOTYPE. Direction A, the rail: the timeline as a ruled list in print, the gaps as the
+   buttons, and one object on the screen, the ink-black card in hand. */
+
+.rail-a {
+  --ycol: 108px; /* the column the years are set in */
+  --rcol: 28px; /* the column the rail runs through */
+  --row: 56px;
+  --serif: 'Newsreader', Georgia, serif;
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  background: var(--paper); color: var(--ink);
+}
+.rail-a.dense { --row: 44px; }
+.rail-a [data-cat='inv'] { --c: var(--inv); --cl: #e3b765; }
+.rail-a [data-cat='sci'] { --c: var(--sci); --cl: #93b9dc; }
+.rail-a [data-cat='his'] { --c: var(--his); --cl: #e3936e; }
+.rail-a [data-cat='art'] { --c: var(--art); --cl: #c9a0cd; }
+.rail-a [data-cat='obj'] { --c: var(--obj); --cl: #a3c7b3; }
+
+/* The top: lives or the Daily's squares on the left, the score on the right. */
+.rail-a .top { flex: none; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px 0 20px; }
+.rail-a .lives { display: flex; gap: 7px; }
+.rail-a .lives i { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); transition: transform 0.3s, background 0.3s; }
+.rail-a .lives i.gone { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(30, 27, 24, 0.35); transform: scale(0.82); }
+.rail-a .squares { display: flex; gap: 4px; }
+.rail-a .squares i { position: relative; width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgba(30, 27, 24, 0.28); }
+.rail-a .squares i.right { background: var(--right); box-shadow: none; }
+.rail-a .squares i.near { background: #e0a030; box-shadow: none; border-radius: 50%; }
+.rail-a .squares i.miss { box-shadow: inset 0 0 0 1.5px var(--wrong); }
+.rail-a .squares i.miss::before, .rail-a .squares i.miss::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; background: var(--wrong); transform: translate(-50%, -50%) rotate(45deg); }
+.rail-a .squares i.miss::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.rail-a .tally { display: flex; align-items: baseline; gap: 10px; }
+.rail-a .tally small { font: 500 12px/1 var(--sans); color: var(--ink-2); }
+.rail-a .tally b { font: 600 30px/1 var(--serif); font-feature-settings: 'lnum'; min-width: 1ch; text-align: right; }
+.rail-a .tally b.bump { animation: a-bump 0.36s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* The timeline: a ruled list. It scrolls when it is longer than its window, and sits in the middle when shorter. */
+.rail-a .list { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 52px; scrollbar-width: none; outline: none; -webkit-mask-image: linear-gradient(#0000, #000 18px, #000 calc(100% - 18px), #0000); mask-image: linear-gradient(#0000, #000 18px, #000 calc(100% - 18px), #0000); }
+.rail-a .list::-webkit-scrollbar { display: none; }
+.rail-a .tl { position: relative; list-style: none; margin: auto 0; padding: 22px 0; }
+.rail-a .tl::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--ycol) + var(--rcol) / 2 - 1px); width: 2px; background: var(--ink); }
+
+.rail-a .row, .rail-a .slip { position: relative; display: grid; grid-template-columns: var(--ycol) var(--rcol) 1fr; align-items: center; height: var(--row); padding-right: 18px; }
+.rail-a .y { justify-self: end; padding-right: 10px; font: 600 27px/1 var(--serif); font-feature-settings: 'lnum'; letter-spacing: -0.01em; white-space: nowrap; text-align: right; }
+.rail-a .y small { font: 500 11px/1 var(--sans); letter-spacing: 0; color: var(--ink-2); }
+/* A year before our era keeps its full size: the era sits under the number. */
+.rail-a .tl .y small.era { display: block; margin-top: 1px; }
+.rail-a.dense .y { font-size: 22px; }
+.rail-a .dot { justify-self: center; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--paper); z-index: 1; }
+.rail-a .what { padding-left: 8px; font: 500 16.5px/1.18 var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.rail-a .what i { font: 400 12.5px/1 var(--sans); color: var(--ink-2); white-space: nowrap; }
+.rail-a.dense .what { font-size: 15px; line-height: 1.14; }
+.rail-a.dense .what i { display: none; }
+
+/* A missed card keeps its mark for the rest of the run: a ring with a cross where the dot would be. */
+.rail-a .row.miss .dot { background: var(--paper); box-shadow: 0 0 0 3px var(--paper), inset 0 0 0 2px var(--wrong); width: 16px; height: 16px; }
+.rail-a .row.miss .dot::before, .rail-a .row.miss .dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 2px; background: var(--wrong); transform: translate(-50%, -50%) rotate(45deg); }
+.rail-a .row.miss .dot::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.rail-a .row .dot { position: relative; }
+
+/* A gap is the boundary between two rows, marked on the rail. */
+.rail-a .gap { position: relative; height: 0; }
+.rail-a .gap span { position: absolute; left: calc(var(--ycol) + var(--rcol) / 2); top: 0; width: 15px; height: 15px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(30, 27, 24, 0.4); z-index: 1; }
+.rail-a .gap span::before, .rail-a .gap span::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 1.5px; background: rgba(30, 27, 24, 0.6); transform: translate(-50%, -50%); }
+.rail-a .gap span::after { transform: translate(-50%, -50%) rotate(90deg); }
+.rail-a.busy .gap span, .rail-a.over .gap span { opacity: 0; }
+
+/* The first placement of a run: two named places, so the game needs no instructions. */
+.rail-a .slot { position: relative; height: 72px; display: grid; grid-template-columns: var(--ycol) var(--rcol) 1fr; align-items: center; padding-right: 18px; }
+.rail-a .slot button { grid-column: 3; margin-left: 8px; height: 52px; padding: 0 18px; justify-self: start; min-width: 150px; text-align: left; border-radius: 12px; font: 600 16px/1 var(--sans); box-shadow: inset 0 0 0 1.5px rgba(30, 27, 24, 0.5); background: var(--paper); transition: transform 0.12s, background 0.12s; }
+.rail-a .slot button:active { transform: scale(0.97); background: var(--paper-2); }
+.rail-a .slot .dot { grid-column: 2; background: var(--paper); box-shadow: 0 0 0 3px var(--paper), inset 0 0 0 1.5px rgba(30, 27, 24, 0.5); }
+
+/* The hand card shown in a gap: an ink strip with an empty place for its year. */
+.rail-a .slip { color: var(--paper); z-index: 2; }
+.rail-a .slip::before { content: ''; position: absolute; inset: 4px 10px 4px 12px; border-radius: 10px; background: var(--ink); box-shadow: 0 6px 16px rgba(30, 27, 24, 0.22); z-index: -1; }
+.rail-a .slip .y { color: var(--paper); }
+.rail-a .slip .y small { color: rgba(243, 238, 228, 0.7); }
+.rail-a .slip .ybox { display: inline-block; width: 62px; height: 30px; border-radius: 7px; box-shadow: inset 0 0 0 1.5px rgba(243, 238, 228, 0.45); vertical-align: middle; }
+.rail-a.dense .slip .ybox { height: 26px; width: 54px; }
+.rail-a .slip .dot { box-shadow: 0 0 0 3px var(--ink); background: var(--cl); }
+.rail-a .slip .what i { color: rgba(243, 238, 228, 0.7); }
+.rail-a .slip.enter { animation: a-open 0.2s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.rail-a .slip.wrong::before { background: var(--wrong); animation: a-shake 0.36s; }
+.rail-a .slip.wrong .dot { background: var(--paper); box-shadow: 0 0 0 3px var(--wrong); }
+
+/* A card that has just been resolved. */
+.rail-a .row.just.right::before { content: ''; position: absolute; inset: 4px 10px 4px 12px; border-radius: 10px; background: var(--right); opacity: 0; animation: a-flash 0.9s ease-out; z-index: 0; }
+.rail-a .row.just .y { animation: a-set 0.42s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.rail-a .row.just.right .dot { animation: a-pop 0.5s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.rail-a .row.just.right .dot::after { content: ''; position: absolute; left: 50%; top: 46%; width: 6px; height: 10px; border: solid var(--paper); border-width: 0 2px 2px 0; transform: translate(-50%, -50%) rotate(42deg) scale(0); animation: a-tick 1.1s ease-out; }
+.rail-a .row.just.miss::before { content: ''; position: absolute; inset: 4px 10px 4px 12px; border-radius: 10px; background: var(--wrong); opacity: 0; animation: a-flash 1.3s ease-out; z-index: 0; }
+.rail-a .row.travel { z-index: 5; }
+.rail-a .row > * { position: relative; z-index: 1; }
+
+/* The dock: the card in hand, and after the run the result. Its size never changes. */
+.rail-a .dock { flex: none; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
+.rail-a .card { position: relative; height: 262px; display: flex; flex-direction: column; padding: 14px 16px 14px; border-radius: 18px; background: var(--ink); color: var(--paper); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px rgba(30, 27, 24, 0.28); overflow: hidden; }
+.rail-a .card .face { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.rail-a .card .face.in { animation: a-deal 0.34s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.rail-a .card .meta { display: flex; align-items: center; justify-content: space-between; height: 32px; }
+.rail-a .card .cat { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1 var(--sans); color: var(--cl); }
+.rail-a .card .cat i { width: 9px; height: 9px; border-radius: 50%; background: var(--cl); }
+.rail-a .card .year { display: grid; place-items: center; min-width: 76px; height: 32px; padding: 0 8px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px rgba(243, 238, 228, 0.4); font: 600 22px/1 var(--serif); font-feature-settings: 'lnum'; white-space: nowrap; }
+.rail-a .card .year small { font: 500 11px/1 var(--sans); color: rgba(243, 238, 228, 0.7); }
+.rail-a .card .year.set { box-shadow: none; background: rgba(243, 238, 228, 0.1); }
+.rail-a .card .year.set span { animation: a-set 0.42s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.rail-a .card h2 { margin: 6px 0 0; font: 600 24px/1.12 var(--serif); letter-spacing: -0.01em; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rail-a .card .marks { margin: 4px 0 0; font: 500 13px/1.2 var(--sans); color: rgba(243, 238, 228, 0.7); }
+.rail-a .card .clue { margin: 8px 0 0; font: 400 15px/1.3 var(--serif); color: rgba(243, 238, 228, 0.92); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rail-a .card .clue.fact { font-style: italic; animation: a-fade 0.3s; }
+.rail-a .card .lock { flex: none; height: 52px; margin-top: auto; border-radius: 12px; background: var(--paper); color: var(--ink); font: 600 17px/1 var(--sans); transition: transform 0.12s, opacity 0.2s, background 0.2s; }
+.rail-a .card .lock:active { transform: scale(0.97); }
+.rail-a .card .lock:disabled { background: transparent; color: rgba(243, 238, 228, 0.38); box-shadow: inset 0 0 0 1.5px rgba(243, 238, 228, 0.22); }
+/* Once locked, the button is the answer: a tick on green or a cross on red. */
+.rail-a .card .lock.verdict { display: grid; place-items: center; color: #fff; animation: a-verdict 0.34s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.rail-a .card .lock.verdict.right { background: var(--right); }
+.rail-a .card .lock.verdict.wrong { background: var(--wrong); }
+
+/* The end of a run, on the same card. */
+.rail-a .end { flex: 1; display: flex; flex-direction: column; animation: a-deal 0.4s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.rail-a .end .big { display: flex; align-items: baseline; gap: 12px; margin-top: 4px; }
+.rail-a .end .big b { font: 600 84px/0.95 var(--serif); font-feature-settings: 'lnum'; letter-spacing: -0.03em; }
+.rail-a .end .big span { font: 500 15px/1.2 var(--sans); color: rgba(243, 238, 228, 0.75); }
+.rail-a .end .sub { margin-top: 10px; font: 500 14px/1.2 var(--sans); color: rgba(243, 238, 228, 0.75); }
+.rail-a .end .sub em { font-style: normal; color: #f6d27a; font-weight: 600; }
+.rail-a .end .squares { margin-top: 14px; gap: 6px; }
+.rail-a .end .squares i { width: 24px; height: 24px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px rgba(243, 238, 228, 0.3); }
+.rail-a .end .squares i.miss { box-shadow: inset 0 0 0 2px var(--wrong); }
+.rail-a .end .squares i.miss::before, .rail-a .end .squares i.miss::after { width: 14px; height: 2px; }
+.rail-a .end .acts { display: flex; gap: 10px; margin-top: auto; }
+.rail-a .end .acts button { flex: 1; height: 52px; border-radius: 12px; background: var(--paper); color: var(--ink); font: 600 17px/1 var(--sans); transition: transform 0.12s; }
+.rail-a .end .acts button:active { transform: scale(0.97); }
+.rail-a .end .acts button.second { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(243, 238, 228, 0.4); }
+
+@keyframes a-verdict { from { transform: scale(0.94); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes a-open { from { opacity: 0; transform: scaleY(0.4); } to { opacity: 1; transform: none; } }
+@keyframes a-deal { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes a-set { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes a-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes a-flash { 0% { opacity: 0.32; } 100% { opacity: 0; } }
+@keyframes a-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.7); } 100% { transform: scale(1); } }
+@keyframes a-tick { 0% { transform: translate(-50%, -50%) rotate(42deg) scale(0); } 15%, 70% { transform: translate(-50%, -50%) rotate(42deg) scale(1); } 100% { transform: translate(-50%, -50%) rotate(42deg) scale(0); } }
+@keyframes a-bump { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes a-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+
+html[data-motion='off'] .rail-a *, html[data-motion='off'] .rail-a *::before, html[data-motion='off'] .rail-a *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+@media (prefers-reduced-motion: reduce) { .rail-a *, .rail-a *::before, .rail-a *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; } }

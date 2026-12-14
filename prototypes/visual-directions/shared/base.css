@@ -1,0 +1,71 @@
+/* PROTOTYPE. What the three directions share: the fonts, the phone baseline, the frame a wide
+   window shows the phone in, and the prototype's own bar. Each direction brings its own look. */
+
+@font-face { font-family: 'Newsreader'; src: url('../fonts/Newsreader.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('../fonts/Newsreader-Italic.woff2') format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/InstrumentSerif.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Instrument Serif'; src: url('../fonts/InstrumentSerif-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url('../fonts/SourceSerif4.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/InstrumentSans.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+:root {
+  /* The archive's ground: paper and ink, and one muted colour a category. */
+  --paper: #f3eee4;
+  --paper-2: #e9e2d4;
+  --ink: #1e1b18;
+  --ink-2: #5d564d;
+  --inv: #b9852c; /* Inventions: brass */
+  --sci: #3d6a94; /* Science and space: slate blue */
+  --his: #a5532f; /* World history: rust */
+  --art: #7a4b7e; /* Art and culture: plum */
+  --obj: #5f8571; /* Everyday objects: sage */
+  /* Right and wrong are brighter than any category, and always come with a shape. */
+  --right: #17a05a;
+  --wrong: #e23d2e;
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --bar: 30px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #16130f;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+
+/* The phone: the whole window on a phone, a phone-sized frame on a wide window. */
+#stage { height: 100dvh; display: grid; place-items: center; }
+#phone { position: relative; width: 100%; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--paper); }
+#app { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+@media (min-width: 560px) {
+  #phone { width: 390px; height: min(844px, calc(100dvh - 32px)); border-radius: 28px; box-shadow: 0 0 0 1px #2c2721, 0 30px 80px rgba(0, 0, 0, 0.5); }
+  body.frame-window #phone { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+}
+
+/* The prototype's bar: one slim line, and a sheet with the switches. It is no part of the design. */
+#switcher { position: relative; z-index: 50; flex: none; height: var(--bar); background: #16130f; color: #cfc8bb; font: 500 12px/1 var(--sans); }
+#switcher .line { height: var(--bar); width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; }
+#switcher .line b { color: #fff; font-weight: 600; }
+#switcher .line i { font-style: normal; opacity: 0.55; }
+#switcher .sheet { position: absolute; top: var(--bar); left: 0; right: 0; background: #16130f; padding: 6px 14px 16px; display: grid; gap: 12px; box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45); }
+#switcher:not(.open) .sheet { display: none; }
+#switcher .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+#switcher .seg { display: inline-flex; background: #2a2520; border-radius: 9px; padding: 2px; }
+#switcher .seg button { min-height: 32px; padding: 0 11px; border-radius: 7px; color: #cfc8bb; white-space: nowrap; }
+#switcher .seg button[aria-pressed='true'] { background: #f3eee4; color: #16130f; font-weight: 600; }
+#switcher .plain { min-height: 34px; padding: 0 14px; border-radius: 9px; background: #2a2520; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
