@@ -6,3 +6,5 @@ data/
 !.env.example
 .claude/settings.local.json
 HANDOFF.md
+PROJECT.md
+.dev-docs/handoffs/
