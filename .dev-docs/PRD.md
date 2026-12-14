@@ -2,7 +2,7 @@
 
 TimeTrivia is a history game for the phone. You are handed one card at a time (an invention, an event, a work of art) with its year hidden, and you put it where it belongs on a growing timeline. A right placement shows the year and stays. A wrong one costs a life and slides to its true place, so you see what it came after and before.
 
-Status, 2026-12-14: **draft 0.1 for discussion.** Nothing is built. Section 15 lists what is decided, what is proposed and waiting for Ossian, and what is open.
+Status, 2026-12-14: **draft 0.2.** Nothing is built. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and five open questions that can wait.
 
 Source: [the notes](notes.md). The approach follows the sibling apps Wassup, Sevens and What Player wherever it fits: the stack, the hosting, prototypes before features, and a card bank that is written by a model and read by the founder.
 
@@ -423,17 +423,17 @@ Feel first, then the smallest thing that can be played, online after each slice.
 | D4 | The card | The notes' fields, with `imageUrl` and `imagePrompt` empty and a fixed place for the image from the start. Typographic cards first. |
 | D5 | The phone layout | A vertical timeline with gaps to tap and the hand card docked (the notes). M0 tests it against two other structures. |
 | D6 | The approach | The sibling apps' stack, hosting and way of working, as far as it fits (Ossian, 2026-12-14). |
+| P1 | The multiplayer of the MVP | The Daily with result links (Ossian, 2026-12-14), chosen over pass-and-play on one phone and live rooms, which the notes also offered. Nobody has to be online at the same time, it needs no live connection, and the result in a chat is how the game spreads. Pass-and-play and live rooms come after the pilot. |
+| P2 | Where the rules run | In the app (Ossian, 2026-12-14): a year shows the instant a card is locked, and Endless works offline. The service records each Daily lock and works the result out again (section 10). Years therefore reach the browser, and results are for comparing with friends. The two ways turned down: the service holding every year until the lock, and a mix where only the Daily waits for the service. Either comes back with an Everyone leaderboard. |
+| P3 | Lives in the Daily | None (Ossian, 2026-12-14): all ten cards are played and the result is the count. Everyone sees the same ten cards, so every card can be compared. |
+| P4 | The score in Endless | Every card placed right before the third miss (Ossian, 2026-12-14), with "in a row" as a flourish. A run of 12 right, a miss, 3 right, a miss and 8 right scores 23. The longest streak was turned down: after the first miss, the rest of a run would count only if it beat that streak. The mode is called Endless for that reason. |
+| P6 | Languages | English and Danish from the first batch of cards, written together as in Sevens (Ossian, 2026-12-14). |
 
 **Proposed, waiting for Ossian**
 
 | # | Decision | Proposal |
 | - | - | - |
-| P1 | The multiplayer of the MVP (the notes leave three options open) | The Daily with result links. Nobody has to be online at the same time, it needs no live connection, and the result in a chat is how the game spreads. Pass-and-play and live rooms come after the pilot. |
-| P2 | Where the rules run | In the app, with the service recording and re-checking Daily runs (section 10). The other way, the service holding each year until the lock, makes every resolve wait for the network and ends offline play, in return for results that cannot be copied. That is worth it once there is an Everyone leaderboard. |
-| P3 | Lives in the Daily | None: all ten cards are played and the result is the count. Everyone sees the same ten cards, so every card can be compared. |
-| P4 | The headline number in Endless | Cards placed right before the third miss, with "in a row" as a flourish. If the best were the longest unbroken streak, everything after the first miss would count for nothing unless it beat that streak. The mode is called Endless for that reason. |
 | P5 | Choose, then lock | Two steps for every placement (PLAY-4). The exact gesture is settled in M0. |
-| P6 | Languages | English and Danish from the first batch of cards, written together as in Sevens. Adding a language later means reading the whole bank again. |
 | P7 | The clock | None. Knowing beats tapping fast, and the game stays calm. |
 | P8 | Checking years against Wikidata | As a flag on the cards page, never a gate (PIPE-4). |
 | P9 | The wide layout | Phone first; the horizontal desktop timeline in M3 (LAY-3). |
