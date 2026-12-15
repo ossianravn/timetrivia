@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.git
+.claude
+.dev-docs
+.env
+*.local
+data
+prototypes
+scripts
+docs
+HANDOFF.md
+PROJECT.md

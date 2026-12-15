@@ -1,0 +1,102 @@
+/* What lies over the garden. Everything keeps to the column the plant stands in (--col, set by the
+   garden, with --margin on either side of it). */
+
+.garden { position: fixed; inset: 0; height: 100dvh; overflow: hidden; touch-action: none; background: var(--night); }
+.garden > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.column { position: absolute; top: 0; bottom: 0; left: 50%; width: var(--col, 100%); transform: translateX(-50%); transition: opacity 320ms; pointer-events: none; }
+.column :is(button, label) { pointer-events: auto; }
+.column.leaving { opacity: 0; }
+.column.leaving :is(button, label) { pointer-events: none; }
+.frames { position: absolute; left: 50%; top: env(safe-area-inset-top); transform: translateX(-50%); padding: 4px 10px; border-radius: 12px; background: rgba(0, 0, 0, 0.6); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+
+/* ----- Home ----- */
+
+.home { animation: appear 700ms 200ms backwards; }
+.home > header { position: absolute; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 74px) 0 10px; display: grid; justify-items: center; }
+.home h1 { position: relative; }
+.home .corner { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(var(--margin, 0px) * -1 + 10px); display: flex; }
+.home .name { position: absolute; left: 0; right: 0; cursor: pointer; display: grid; align-items: center; }
+.home .name input { position: absolute; opacity: 0; pointer-events: none; }
+.home .name > span { position: absolute; display: grid; gap: 1px; padding: 6px 4px; border-radius: 10px; line-height: 1.2; opacity: 0.8; transition: opacity 300ms; text-wrap: balance; text-shadow: 0 1px 10px rgba(0, 8, 18, 0.65); }
+.home .before > span { right: calc(100% - var(--x) + 26px); left: 14px; text-align: right; }
+.home .after > span { left: calc(var(--x) + 26px); right: 14px; }
+.home .name b { font-size: 19px; font-weight: 500; letter-spacing: -0.005em; }
+.home .name small { font-size: 15px; color: rgba(var(--moon-rgb), 0.82); }
+.home .name:has(:checked) > span { opacity: 1; }
+.home .name:has(:focus-visible) > span { outline: 2px solid rgba(var(--moon-rgb), 0.85); }
+.home > footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 20px max(34px, calc(env(safe-area-inset-bottom) + 16px)); text-align: center; }
+.home > footer .main { min-width: 148px; }
+
+/* ----- a run ----- */
+
+.play .words { position: absolute; left: 26px; right: 66px; bottom: 150px; }
+.play .words .kind { margin-bottom: 7px; font-size: 14px; font-weight: 500; line-height: 1.2; color: var(--light); }
+.play .words h2 { font-size: 31px; font-weight: 300; line-height: 1.08; letter-spacing: -0.012em; text-wrap: balance; }
+.play .words h2 em { font-style: normal; font-size: 17px; font-weight: 400; letter-spacing: 0; opacity: 0.82; white-space: nowrap; }
+.play .words .clue { margin-top: 11px; font-size: 16.5px; line-height: 1.42; color: rgba(var(--moon-rgb), 0.88); text-wrap: pretty; }
+.play .words article { animation: words 700ms 120ms var(--settle) backwards; }
+.play .words .told { animation-duration: 500ms; animation-delay: 350ms; }
+@keyframes words { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+
+/* The bud is drawn in the garden; this is where it is, for a key and a screen reader. */
+.play .bud { position: absolute; left: 50%; bottom: 20px; width: 112px; height: 112px; margin-left: -56px; border-radius: 50%; pointer-events: none; }
+.play .hint { position: absolute; right: calc(50% + 82px); bottom: 66px; font-size: 16px; font-weight: 500; opacity: 0; transition: opacity 400ms; }
+.play .hint.on { opacity: 0.92; }
+.play .hint.on.again { animation: appear 300ms; }
+
+.play .over-run { position: absolute; top: env(safe-area-inset-top); left: calc(var(--margin, 0px) * -1 + 8px); right: 24px; padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+.play .score { position: relative; padding-top: 10px; display: grid; justify-items: end; gap: 7px; }
+.play .score small { font-size: 14px; font-weight: 500; opacity: 0.84; animation: rise 400ms 700ms var(--settle) backwards; }
+
+/* ----- the end, and looking back ----- */
+
+.play .end { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 20px max(34px, calc(env(safe-area-inset-bottom) + 16px)); display: grid; justify-items: center; text-align: center; animation: rise 900ms var(--wait) var(--settle) backwards; transition: opacity 500ms 500ms; }
+.play .end .line path { animation-delay: calc(var(--wait) + var(--i) * 130ms); }
+.play .end .line { margin-bottom: 0 !important; }
+.play .end .note { margin-top: 2px; opacity: 0.8; }
+.play .end .acts { margin-top: 22px; }
+.play.walking .end { opacity: 0; pointer-events: none; transition: opacity 220ms; }
+.play.walking .end button { pointer-events: none; }
+.play .out { position: absolute; left: 50%; bottom: max(34px, calc(env(safe-area-inset-bottom) + 16px)); translate: -50% 0; animation: appear 500ms 250ms backwards; }
+
+@media (max-height: 700px) {
+  .home > header { padding-top: calc(env(safe-area-inset-top) + 56px); padding-bottom: 4px; }
+  .home .name b { font-size: 17px; }
+  .home .name small { font-size: 14px; }
+  .home > footer { padding: 10px 20px max(20px, env(safe-area-inset-bottom)); }
+  .play .words { bottom: 112px; left: 20px; right: 58px; }
+  .play .words .kind { margin-bottom: 4px; font-size: 13px; }
+  .play .words h2 { font-size: 25px; }
+  .play .words h2 em { font-size: 15px; }
+  .play .words .clue { margin-top: 7px; font-size: 15px; line-height: 1.36; }
+  .play .bud { bottom: 4px; }
+  .play .hint { bottom: 48px; }
+  .play .end { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+
+/* ----- settings ----- */
+
+.settings { border: 0; padding: 0; margin: auto auto 0; width: min(100%, 26rem); max-width: none; background: none; color: var(--moon); transition: opacity 260ms, translate 260ms var(--settle), overlay 260ms allow-discrete, display 260ms allow-discrete; opacity: 0; translate: 0 24px; }
+.settings[open] { opacity: 1; translate: 0 0; }
+@starting-style { .settings[open] { opacity: 0; translate: 0 24px; } }
+.settings::backdrop { background: rgba(5, 9, 18, 0.55); }
+.settings > div { padding: 24px 24px max(28px, calc(env(safe-area-inset-bottom) + 16px)); background: #131a2c; border-radius: 28px 28px 0 0; display: grid; }
+.settings h2 { margin-bottom: 10px; font-size: 22px; font-weight: 400; }
+.settings .setting { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.settings .pill { justify-self: center; margin-top: 18px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (min-width: 560px) {
+  .settings { margin: auto; width: 24rem; }
+  .settings > div { border-radius: 28px; padding-bottom: 28px; }
+}
+
+.switch { appearance: none; position: relative; width: 52px; height: 32px; border-radius: 16px; background: rgba(var(--moon-rgb), 0.18); cursor: pointer; transition: background-color 200ms; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--moon); transition: translate 200ms var(--settle); }
+.switch:checked { background: #3aa582; }
+.switch:checked::after { translate: 20px 0; }
+
+.segmented { display: inline-flex; padding: 3px; border-radius: 14px; background: rgba(var(--moon-rgb), 0.12); }
+.segmented label { position: relative; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; }
+.segmented label > span { display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 16px; transition: background-color 160ms; }
+.segmented :checked + span { background: var(--moon); color: var(--ink); font-weight: 500; }
+.segmented :focus-visible + span { outline: 2px solid rgba(var(--moon-rgb), 0.85); outline-offset: 2px; }

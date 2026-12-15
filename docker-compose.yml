@@ -1,0 +1,17 @@
+# Deployed by Dokploy as a Compose application; its domain settings add the labels for port 4832 at
+# deploy time. Nothing is stored on the server yet: a player's runs and bests are on their own device.
+
+services:
+  web:
+    build: .
+    init: true # passes SIGTERM on to node
+    restart: unless-stopped
+    stop_grace_period: 15s
+    expose:
+      - "4832"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4832/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

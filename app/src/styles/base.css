@@ -1,0 +1,64 @@
+/* The phone baseline (EXP-1) and the few values every view uses. The garden's own colours are in
+   garden/flora.ts (the lights) and garden/scene.ts (the air). */
+
+@font-face { font-family: 'Hanken Grotesk'; src: url('../fonts/HankenGrotesk.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  --night: #0b1420;
+  --moon: #fffaf0;
+  --moon-rgb: 255, 250, 240;
+  --ink: #2a1838;
+  --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  background: var(--night);
+  color: var(--moon);
+  font: 400 17px/1.35 'Hanken Grotesk', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+h1, h2, p, ol, fieldset { margin: 0; padding: 0; border: 0; font: inherit; }
+button, input { font: inherit; color: inherit; margin: 0; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid rgba(var(--moon-rgb), 0.85); outline-offset: 3px; }
+
+/* Heard by a screen reader and not seen. */
+.reader { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Buttons over the garden. */
+.acts { display: flex; justify-content: center; gap: 12px; }
+.acts > button, .pill {
+  min-height: 52px; padding: 0 28px; border-radius: 26px; font-weight: 500; white-space: nowrap;
+  background: rgba(var(--moon-rgb), 0.13); color: var(--moon);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: transform 160ms var(--settle), background-color 160ms;
+}
+.acts > .main { background: var(--moon); color: var(--ink); }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: rgba(var(--moon-rgb), 0.8); transition: transform 160ms var(--settle); }
+[data-pressed] { transform: scale(0.96); }
+@media (hover: hover) {
+  .acts > button:not(.main):hover, .pill:hover { background: rgba(var(--moon-rgb), 0.2); }
+  .icon:hover { color: var(--moon); }
+}
+
+/* Text drawn as growing lines (ui/Line.tsx). */
+.line { display: block; overflow: visible; }
+.line path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: line-grow 900ms calc(var(--i) * 130ms) cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+@keyframes line-grow { from { stroke-dashoffset: 1; stroke-opacity: 0; } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes appear { from { opacity: 0; } }
+
+[data-motion='off'] *, [data-motion='off'] *::backdrop { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) { *, *::backdrop { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; } }
