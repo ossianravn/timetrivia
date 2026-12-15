@@ -1046,8 +1046,9 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     if (btn.dataset.act === 'again') return begin();
     const text = shareText(run.state, lang);
     const done = () => { btn.textContent = t.copied; setTimeout(() => { if (btn.isConnected) btn.textContent = t.share; }, 1400); };
-    if (navigator.share) navigator.share({ text }).catch(() => {});
-    else navigator.clipboard?.writeText(text).then(done, done);
+    const copy = () => navigator.clipboard?.writeText(text).then(done, () => {});
+    if (navigator.share) navigator.share({ text }).catch((err) => { if (err.name !== 'AbortError') copy(); });
+    else copy();
   });
   const sizes = new ResizeObserver(measure);
   sizes.observe(root);

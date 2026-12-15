@@ -28,8 +28,13 @@ let cleanup = null;
 let sound = null;
 let run = null;
 
+// The switches live in the address, and in memory for a frame whose address cannot be changed.
+// #bloom and #shell open a direction where a query cannot be passed on.
+let query = location.search || ({ '#bloom': '?variant=D', '#shell': '?variant=E' }[location.hash] ?? '');
+window.addEventListener('hashchange', () => { const v = { '#bloom': 'D', '#shell': 'E' }[location.hash]; if (v && v !== params().variant) go({ variant: v }); });
+
 function params() {
-  const p = new URLSearchParams(location.search);
+  const p = new URLSearchParams(query);
   const v = (p.get('variant') || '').toUpperCase();
   const fill = Number(p.get('fill'));
   const seed = Number(p.get('seed'));
@@ -40,7 +45,7 @@ function params() {
     deck: DECKS.includes(p.get('deck')) ? p.get('deck') : 'all',
     fill: FILLS.includes(fill) ? fill : 0,
     seed: Number.isFinite(seed) && seed > 0 ? seed : 0,
-    sound: p.get('sound') === '1',
+    sound: p.get('sound') !== '0',
     motion: p.get('motion') === 'off' ? 'off' : 'on',
     frame: p.get('frame') === 'window' ? 'window' : 'phone',
   };
@@ -55,10 +60,11 @@ function go(change, remount = true) {
   if (next.deck !== 'all') p.set('deck', next.deck);
   if (next.fill) p.set('fill', String(next.fill));
   if (next.seed) p.set('seed', String(next.seed));
-  if (next.sound) p.set('sound', '1');
+  if (!next.sound) p.set('sound', '0');
   if (next.motion === 'off') p.set('motion', 'off');
   if (next.frame === 'window') p.set('frame', 'window');
-  history.replaceState(null, '', `?${p}`);
+  query = `?${p}`;
+  try { history.replaceState(null, '', query); } catch { /* the address is not ours to change */ }
   if (remount) mount(); else drawBar();
 }
 
@@ -146,5 +152,6 @@ async function mount() {
   drawBar();
 }
 
-window.addEventListener('pointerdown', () => sound?.unlock(), { capture: true });
+// A finger counts as a go-ahead for sound when it lifts, a mouse when it presses.
+for (const type of ['pointerdown', 'pointerup']) window.addEventListener(type, () => sound?.unlock(), { capture: true });
 mount();

@@ -98,7 +98,7 @@ The eight tests from Sevens' brief, for this game:
 python prototypes/serve.py
 ```
 
-Port 4833. The three dots in the top left corner open the prototype's switches: direction, Endless or Daily, English or Danish, a timeline that starts with 1, 13 or 39 cards, sound, and reduced movement. The same switches are in the address: `?variant=E&mode=daily&lang=da&fill=38&sound=1`. The first three directions are no longer in the switches and open by address only (`?variant=A`, `B` or `C`).
+Port 4833. The three dots in the top left corner open the prototype's switches: direction, Endless or Daily, English or Danish, a timeline that starts with 1, 13 or 39 cards, sound, and reduced movement. The same switches are in the address: `?variant=E&mode=daily&lang=da&fill=38`. Sound is on unless `sound=0` is added. The first three directions are no longer in the switches and open by address only (`?variant=A`, `B` or `C`).
 
 ## 6. What building them showed
 
