@@ -4,6 +4,7 @@ export const TEXT = {
   en: {
     lock: 'Lock',
     hold: 'Hold',
+    whole: 'Whole plant',
     earlier: 'Earlier',
     later: 'Later',
     here: 'Here',
@@ -29,6 +30,7 @@ export const TEXT = {
   da: {
     lock: 'Lås',
     hold: 'Hold',
+    whole: 'Hele planten',
     earlier: 'Tidligere',
     later: 'Senere',
     here: 'Her',

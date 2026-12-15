@@ -40,6 +40,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
       <button class="bud" aria-label="${t.lock}"></button>
       <div class="hint"></div>
       <div class="fin" hidden></div>
+      <button class="whole" hidden>${t.whole}</button>
     </div>`;
   const root = app.firstElementChild;
   const canvas = root.querySelector('canvas');
@@ -49,6 +50,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
   const budEl = root.querySelector('.bud');
   const hintEl = root.querySelector('.hint');
   const fin = root.querySelector('.fin');
+  const wholeEl = root.querySelector('.whole');
   const soft = document.createElement('canvas'); // a small copy of the frame, laid back over it as glow
   const softC = soft.getContext('2d');
   const glow = Object.fromEntries([...CATS, 'lost'].map((k) => [k, glowSprite(HUE[k].mid)]));
@@ -74,6 +76,10 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
   let hand = null; // { card, born, gone }
   let gap = null; // the chosen gap
   let state = 'idle'; // 'idle' | 'play' | 'resolve' | 'over'
+  let walking = null; // after a run: the flower being looked at, or null while the whole plant is shown
+  let closeUp = 0; // eases to 1 while walking
+  let endedAt = 0;
+  let finTop = 560; // where the score begins: the whole plant stands above it
   let charge = 0; let holding = null;
   let reach = 0; // how far the tendril has reached the stem
   let tipLag = 0; // the tendril trails the view a little
@@ -109,6 +115,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
 
   // The space round the view's middle opens up, so the two flowers beside the chosen gap part for it.
   const part = (d) => d + 0.3 * zoom * d / Math.sqrt(d * d + 0.22);
+  const whole = () => state === 'over' && walking === null;
   const yOf = (p) => FY + focusShift - part(p - cam) * S * zoom;
   let focusShift = 0; // the end of a run moves the middle of the view down, to show the whole plant
   const wind = (p, time) => (calm() ? 0 : Math.sin(time * 0.55 + p * 0.9) * 5 + Math.sin(time * 0.31 + p * 2.3) * 3) * Math.sqrt(zoom);
@@ -454,7 +461,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
 
   function drawLabel(n, at, time, titles) {
     if (!at || n.grow <= 0) return;
-    const show = smooth((zoom - 0.3) / 0.16) * (state === 'over' ? 1 : smooth((floor - 14 - at.y) / 46) * smooth((at.y - (run.state.mode === 'daily' ? 62 : 34)) / 44));
+    const show = smooth((zoom - (state === 'over' ? 0.4 : 0.3)) / (state === 'over' ? 0.1 : 0.16)) * lerp(1, smooth((floor - 14 - at.y) / 46) * smooth((at.y - (run.state.mode === 'daily' && state !== 'over' ? 62 : 34)) / 44), state === 'over' ? closeUp : 1);
     if (show <= 0) return;
     const d = Math.abs(n.p - cam);
     const focus = Math.exp(-(d * d) * 0.9);
@@ -470,7 +477,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     const inset = 28 * (W / 390) * Math.max(0.7, zoom);
     let x = side > 0 ? stem + inset : stem - inset - total;
     x = clamp(x, 16, W - 16 - total);
-    const titleA = smooth((zoom - 0.66) / 0.24) * smooth((n.grow - 0.55) / 0.45);
+    const titleA = smooth((zoom - 0.66) / 0.24) * smooth((n.grow - 0.55) / 0.45) * lerp(1, smooth((floor - 44 - at.y) / 34), state === 'over' ? closeUp : 1);
     const y = at.y - h * 0.5 - (titleA > 0 ? 12 * titleA : 0);
     const alpha = show * (n.miss ? 0.72 : 1);
     c.textBaseline = 'alphabetic';
@@ -506,6 +513,39 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
       c.drawImage(set[0], tx, y + h + 15 - size, room + 24, high);
       c.globalAlpha = 1;
     }
+  }
+
+  // Seen whole, the plant now and then lets one flower light up and say its year: it can be touched.
+  let whisper = null;
+  function drawWhisper(now) {
+    if (!whole() || now - endedAt < 3400 || zoom > 0.42) { whisper = null; return; }
+    if (!whisper || now - whisper.at > 3300) {
+      const rest = nodes.filter((n) => n !== whisper?.n && n.x !== undefined);
+      whisper = { n: rest[Math.floor(Math.random() * rest.length)], at: now };
+    }
+    const { n, at } = whisper; const k = (now - at) / 2700;
+    if (!n || k >= 1) return;
+    const a = smooth(k / 0.22) * smooth((1 - k) / 0.3);
+    const p = yearParts(n.card, lang); const h = 19;
+    c.font = `500 ${h * 0.62}px "Hanken Grotesk", system-ui, sans-serif`;
+    const before_ = p.circa ? c.measureText(p.circa).width + 4 : 0; const after = p.era ? c.measureText(p.era).width + 4 : 0;
+    const w = numberWidth(p.num, h); const total = before_ + w + after;
+    const x = clamp(n.x - total / 2, 14, W - 14 - total);
+    const r = sizeNow(n);
+    const free = (y) => Math.min(...nodes.map((m) => (m === n || m.x === undefined ? 1e4 : Math.hypot((m.x - n.x) * 0.7, m.y - y - h / 2))));
+    whisper.under ??= free(n.y + r * 0.95) > free(n.y - r * 0.95 - h);
+    const y = whisper.under ? n.y + r * 0.95 : n.y - r * 0.95 - h;
+    c.globalCompositeOperation = 'lighter';
+    light(n.miss ? 'lost' : n.card.cat, n.x, n.y, sizeNow(n) * 2.6, 0.75 * a);
+    c.globalCompositeOperation = 'source-over';
+    // A breath of dark behind the year, so it reads over other flowers.
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(10,14,34,${0.62 * a})`); g.addColorStop(0.55, `rgba(10,14,34,${0.4 * a})`); g.addColorStop(1, 'rgba(10,14,34,0)');
+    c.save(); c.translate(x + total / 2, y + h / 2); c.scale(total * 0.95, h * 1.5); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+    c.fillStyle = `rgba(255,250,240,${0.9 * a})`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    if (p.circa) c.fillText(p.circa, x, y + h);
+    if (p.era) c.fillText(p.era, x + before_ + w + 4, y + h);
+    drawNumber(c, p.num, x + before_, y, h, { weight: 1.5, color: '255,250,238', alpha: a, glow: 0.5 });
   }
 
   // ----- the bud in hand -----
@@ -625,11 +665,11 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
   }
 
   // The lower part of the picture falls into shade, for the words to stand on.
-  let shade = 1;
+  let shade = 1; let shadeTop = 400;
   function drawShade() {
     if (shade <= 0.01) return;
     const base = mix(air(yearAt(cam - 1.4)), [5, 7, 16], 0.72);
-    const y0 = state === 'over' ? H * 0.56 : floor - 96;
+    const y0 = shadeTop;
     const g = c.createLinearGradient(0, y0, 0, H);
     g.addColorStop(0, rgba(base, 0));
     const k = 96 / (H - y0);
@@ -699,10 +739,12 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     const speed = Math.abs(cam - before) / Math.max(dt, 0.001);
     before = cam;
     // Moving fast through time pulls the view back, so the way ahead can be seen.
-    if (state !== 'over') zoomTo = calm() ? NEAR : lerp(NEAR, 0.38, smooth((speed - 2.5) / 11)) * (holding ? 1.04 : 1);
-    zoom += (zoomTo - zoom) * Math.min(1, dt * (state === 'over' ? 1.5 : zoomTo < zoom ? 5 : 3.4));
-    focusShift += ((state === 'over' ? H * 0.345 - FY : 0) - focusShift) * Math.min(1, dt * 1.6);
-    shade += ((state === 'over' ? 0.55 : 1) - shade) * Math.min(1, dt * 2);
+    if (!whole()) zoomTo = calm() ? NEAR : lerp(NEAR, 0.38, smooth((speed - 2.5) / 11)) * (holding ? 1.04 : 1);
+    zoom += (zoomTo - zoom) * Math.min(1, dt * (whole() ? 1.5 : zoomTo < zoom ? 5 : state === 'over' ? 2.6 : 3.4));
+    focusShift += ((whole() ? finTop * 0.5 - FY : 0) - focusShift) * Math.min(1, dt * (walking === null ? 1.6 : 2.8));
+    shade += ((whole() ? 0.55 : 1) - shade) * Math.min(1, dt * 2);
+    shadeTop += ((whole() ? finTop - 100 : floor - 96) - shadeTop) * Math.min(1, dt * (state === 'over' ? 3 : 30));
+    closeUp += ((walking === null ? 0 : 1) - closeUp) * Math.min(1, dt * 3);
     tipLag += ((camV || 0) * 0.05 - tipLag) * Math.min(1, dt * 9);
     reach += ((gap === null ? 0 : 1) - reach) * Math.min(1, dt * 6);
     shiver = Math.max(0, shiver - dt * 2);
@@ -748,7 +790,8 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     c.imageSmoothingQuality = 'low';
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
-    for (const [n, a] of at) drawLabel(n, a, time, true);
+    for (const [n, a] of at) { drawLabel(n, a, time, true); n.x = a?.x; n.y = a?.y; }
+    drawWhisper(now);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = noise;
     c.fillRect(0, 0, canvas.width, canvas.height);
@@ -896,8 +939,9 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     cam = before = nodes.length === 1 ? 0 : Math.floor(nodes.length / 2) - 0.5;
     camTo = cam; camV = 0;
     state = 'idle';
-    fin.hidden = true;
-    root.classList.remove('over');
+    fin.hidden = true; fin.inert = false; wholeEl.hidden = true;
+    walking = null; closeUp = 0; drag = null;
+    root.classList.remove('over', 'walking');
     run.on((e) => {
       if (!alive) return;
       if (e.type === 'deal') {
@@ -925,9 +969,8 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     hint();
     const s = run.state;
     root.classList.add('over');
-    const count = nodes.length + 1.6;
     camTo = (nodes.length - 1) / 2; camR = 1.5;
-    zoomTo = Math.min(0.62, (H * 0.56) / (count * S));
+    endedAt = performance.now();
     // Light climbs the whole plant, from its roots to its newest flower.
     setTimeout(() => { if (alive && state === 'over') pulses.push({ p: 0, r: 0, speed: Math.max(5, nodes.length / 1.6), power: 1.6 }); }, 900);
     const daily = s.mode === 'daily';
@@ -943,6 +986,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     const h = 84; const w = numberWidth(s.score, h) + 30;
     el.width = w * D; el.height = (h + 30) * D;
     el.style.width = `${w}px`; el.style.height = `${h + 30}px`;
+    zoomTo = wholeZoom();
     const d = el.getContext('2d');
     animate(1500, (k) => {
       d.setTransform(D, 0, 0, D, 0, 0);
@@ -951,27 +995,73 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     });
   }
 
+  // ----- looking back -----
+
+  const flowerOf = (x) => clamp(Math.round(x), 0, nodes.length - 1);
+  function look(i, response = 0.45) {
+    const to = flowerOf(i);
+    if (walking === null) {
+      root.classList.add('walking');
+      wholeEl.hidden = false;
+      fin.inert = true;
+    }
+    if (to !== walking) {
+      walking = to;
+      const k = nodes[to].card;
+      showWords(k, { fact: true });
+      said.textContent = `${k[lang].title}, ${yearText(k, lang)}. ${k[lang].fact}`;
+      sound.play('pluck', to / Math.max(1, nodes.length - 1));
+    }
+    camTo = to; camR = response;
+  }
+  function showWhole() {
+    walking = null; drag = null;
+    root.classList.remove('walking');
+    wholeEl.hidden = true;
+    fin.inert = false;
+    words.innerHTML = '';
+    endedAt = performance.now() - 1300;
+    camTo = (nodes.length - 1) / 2; camR = 1.1;
+    zoomTo = wholeZoom();
+  }
+  function wholeZoom() {
+    finTop = H - fin.offsetHeight;
+    return Math.min(0.62, (finTop - 92) / ((nodes.length + 1.6) * S));
+  }
+  // The flower nearest a finger on the whole plant.
+  const nearest = (e) => {
+    const r = canvas.getBoundingClientRect(); const x = e.clientX - r.left; const y = e.clientY - r.top;
+    let best = null; let d = Infinity;
+    nodes.forEach((n, i) => { const q = Math.hypot((n.x ?? 1e4) - x, (n.y ?? 1e4) - y); if (q < d) { d = q; best = i; } });
+    return best;
+  };
+
   // ----- input -----
 
   let drag = null;
+  // The end takes a moment to arrive; a tap meant to skip the last card must not land on it.
+  const settled = () => performance.now() - endedAt > 1300;
   const onBud = (e) => { const [x, y] = budAt(); const r = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - r.left - x, e.clientY - r.top - y) < 62; };
   function onDown(e) {
-    if (!e.isPrimary || e.button > 0 || e.target.closest('.fin')) return;
+    if (!e.isPrimary || e.button > 0 || e.target.closest('.fin, .whole')) return;
     if (state === 'resolve') { skip?.(); return; }
-    if (state !== 'play') return;
-    const bud = onBud(e);
+    if (state !== 'play' && state !== 'over') return;
+    if (whole() && !settled()) return;
+    const bud = state === 'play' && onBud(e);
     drag = { id: e.pointerId, y: e.clientY, cam, moved: false, bud, flying: Math.abs(camV) > 1.2, tr: tracker() };
     drag.tr.add(0, e.clientY);
     if (bud) {
       if (gap === null) { nudge(); return; }
       holding = { at: performance.now() - charge * HOLD };
       sound.play('charge', HOLD);
-    } else { camTo = null; camV = 0; }
+    } else if (!whole()) { camTo = null; camV = 0; }
     try { root.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
   }
   function onMove(e) {
-    if (!drag || e.pointerId !== drag.id || state !== 'play') return;
+    if (!drag || e.pointerId !== drag.id || (state !== 'play' && state !== 'over')) return;
     const dy = e.clientY - drag.y;
+    // Pulling at the whole plant goes in to the flower under the finger.
+    if (whole()) { if (Math.abs(dy) > 14) { const i = nearest(e); drag = null; look(i, 0.9); } return; }
     drag.tr.add(0, e.clientY);
     if (!drag.moved) {
       if (Math.abs(dy) < (drag.bud ? 22 : 6)) return;
@@ -984,8 +1074,9 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     // The finger pulls the plant; pulled back, it moves further for the same finger.
     cam += (e.clientY - (drag.last ?? drag.y)) / (S * zoom * 1.0);
     drag.last = e.clientY;
-    const lo = -0.5; const hi = nodes.length - 0.5;
+    const lo = state === 'over' ? 0 : -0.5; const hi = nodes.length - (state === 'over' ? 1 : 0.5);
     if (cam < lo - 0.35) cam = lo - 0.35; if (cam > hi + 0.35) cam = hi + 0.35;
+    if (state === 'over') { const i = flowerOf(cam); if (i !== walking) { look(i); camTo = null; } return; }
     const g = gapOf(cam);
     if (g !== gap) { gap = g; run.preview(g); sound.play('pluck', g / Math.max(1, nodes.length)); say(); taught.move = true; hint(); }
   }
@@ -993,6 +1084,18 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
     if (holding && !holding.done) { if (charge < 1) { sound.play('release'); if (charge < 0.6) nudge(); } holding = null; }
+    if (state === 'over') {
+      if (e.type !== 'pointerup') { if (walking !== null) look(flowerOf(cam)); return; }
+      if (walking === null) return look(nearest(e), 0.9);
+      if (!d.moved) {
+        if (d.flying) return look(flowerOf(cam));
+        const p = cam + (FY - (e.clientY - canvas.getBoundingClientRect().top)) / S / 1.15;
+        return look(walking + clamp(Math.round(p - cam), -2, 3), 0.5);
+      }
+      const v = d.tr.velocity().y; const ahead = project(v, 0.9978) / S;
+      camV = v / S;
+      return look(flowerOf(cam + ahead), clamp(0.42 + Math.abs(ahead) * 0.07, 0.42, 1.25));
+    }
     if (state !== 'play') return;
     if (d.bud && !d.moved) return;
     taught.move = true;
@@ -1019,12 +1122,19 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     const now = performance.now();
     if (now - wheelAt > 240) wheel = 0;
     wheel += e.deltaY;
-    if (state !== 'play' || Math.abs(wheel) < 30 || now - wheelAt < 90) return;
+    if (Math.abs(wheel) < 30 || now - wheelAt < 90) return;
+    if (state === 'over') { look(walking === null ? cam : walking - Math.sign(wheel)); wheel = 0; wheelAt = now; return; }
+    if (state !== 'play') return;
     taught.move = true;
     choose(gap === null ? (wheel < 0 ? 1 : 0) : gap - Math.sign(wheel));
     wheel = 0; wheelAt = now; hint();
   }
   function onKey(e) {
+    if (state === 'over') {
+      const dir = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+      if (dir) { e.preventDefault(); look(walking === null ? cam : walking + dir); } else if (e.key === 'Escape' && walking !== null) showWhole();
+      return;
+    }
     if (state !== 'play') { if (state === 'resolve' && (e.key === 'Enter' || e.key === ' ')) skip?.(); return; }
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
@@ -1049,8 +1159,9 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
     const copy = () => navigator.clipboard?.writeText(text).then(done, () => {});
     if (navigator.share) navigator.share({ text }).catch((err) => { if (err.name !== 'AbortError') copy(); });
     else copy();
-  });
-  const sizes = new ResizeObserver(measure);
+  }, settled);
+  onTap(wholeEl, showWhole);
+  const sizes = new ResizeObserver(() => { measure(); if (whole()) zoomTo = wholeZoom(); });
   sizes.observe(root);
 
   setTheme('#0b1420');
@@ -1058,7 +1169,7 @@ function mount({ app, lang, t, sound, newRun, setTheme }) {
   begin();
   raf = requestAnimationFrame(frame);
   // For looking at the prototype from a script.
-  window.__view = { get cam() { return cam; }, get zoom() { return zoom; }, get state() { return state; }, get gap() { return gap; }, commit, choose };
+  window.__view = { get cam() { return cam; }, get zoom() { return zoom; }, get state() { return state; }, get gap() { return gap; }, get walking() { return walking; }, commit, choose };
 
   return () => {
     alive = false;

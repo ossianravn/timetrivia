@@ -19,13 +19,20 @@
 .bloom-d .said, .bloom-d .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .bloom-d.over .bud { display: none; }
 
-.bloom-d .fin { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 26px max(34px, env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; animation: bloom-words 900ms 700ms both; }
+.bloom-d .fin { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 26px max(34px, env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; animation: bloom-words 900ms 700ms backwards; transition: opacity 500ms 500ms; }
 .bloom-d .fin p { margin: 0; font-size: 17px; line-height: 1.35; }
 .bloom-d .fin .note { margin-top: 2px; opacity: 0.8; }
 .bloom-d .fin .acts { display: flex; gap: 12px; margin-top: 22px; }
 .bloom-d .fin button { min-height: 52px; padding: 0 28px; border-radius: 26px; font-size: 17px; font-weight: 500; background: rgba(255, 250, 240, 0.13); color: #fffaf0; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .bloom-d .fin button:first-child { background: #fffaf0; color: #2a1838; }
 .bloom-d .fin button:active { transform: scale(0.97); }
+
+/* Looking back: the score steps aside, and one button leads out to the whole plant. */
+.bloom-d.walking .fin { opacity: 0; pointer-events: none; transition: opacity 220ms; }
+.bloom-d .whole { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 52px; padding: 0 28px; border-radius: 26px; font-size: 17px; font-weight: 500; white-space: nowrap; background: rgba(255, 250, 240, 0.13); color: #fffaf0; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: bloom-in 500ms 250ms backwards; }
+.bloom-d .whole[hidden] { display: none; }
+.bloom-d .whole:active { transform: translateX(-50%) scale(0.97); }
+@keyframes bloom-in { from { opacity: 0; } }
 
 @media (max-height: 700px) {
   .bloom-d .words { bottom: 112px; left: 20px; right: 58px; }
