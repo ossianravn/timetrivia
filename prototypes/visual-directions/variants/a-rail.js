@@ -4,6 +4,7 @@
 
 import { yearParts, esc, shareText } from '../shared/text.js';
 import { reduced } from '../shared/spring.js';
+import { onTap, justTapped } from '../shared/tap.js';
 
 const yearHtml = (card, lang) => {
   const p = yearParts(card, lang);
@@ -247,7 +248,10 @@ export default {
     // ----- input -----
 
     // A tap on the list chooses the nearest boundary. A scroll is never a tap, so it never chooses.
-    function onListClick(e) {
+    // A finger that lands while the list still runs after a flick stops it, and chooses nothing.
+    let scrolledAt = 0;
+    const still = () => performance.now() - scrolledAt > 80;
+    function onListTap(e) {
       const s = run.state;
       if (busy || !s.hand) return;
       const named = e.target.closest('[data-gap]');
@@ -264,10 +268,13 @@ export default {
       const firstRect = rows[0].getBoundingClientRect();
       choose(e.clientY < firstRect.top ? 0 : s.timeline.length);
     }
+    // Lock pressed from a keyboard or a screen reader; a finger is answered by onCardUp.
     function onCardClick(e) {
-      const btn = e.target.closest('button');
-      if (!btn || btn.classList.contains('verdict')) return;
-      if (btn.classList.contains('lock')) return lock();
+      if (!justTapped() && e.target.closest('.lock:not(.verdict)')) lock();
+    }
+    function onEndTap(e) {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
       if (btn.dataset.act === 'again') return begin();
       if (btn.dataset.act === 'share') {
         const text = shareText(run.state, lang);
@@ -303,7 +310,9 @@ export default {
       }
     }
 
-    listEl.addEventListener('click', onListClick);
+    onTap(listEl, onListTap, still);
+    listEl.addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
+    onTap(cardEl, onEndTap);
     cardEl.addEventListener('click', onCardClick);
     cardEl.addEventListener('pointerdown', onCardDown);
     cardEl.addEventListener('pointerup', onCardUp);

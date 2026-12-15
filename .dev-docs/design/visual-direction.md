@@ -2,7 +2,7 @@
 
 The brief for milestone M0 of [the PRD](../PRD.md): three working prototypes of the play screen, on a phone, with movement and sound, from which Ossian picks one. The play screen is the whole game: a timeline, a card in hand, the lock, and what happens when the year shows.
 
-Status, 2026-12-14: the three directions are built as prototypes in `prototypes/visual-directions/`. Section 6 is for the outcome.
+Status, 2026-12-14: the three directions are built as prototypes in `prototypes/visual-directions/`. Section 7 is for the outcome.
 
 ## 1. Where it starts
 
@@ -114,7 +114,7 @@ Three things a headless browser cannot settle are left for the phone: how each d
 
 Two findings that belong to the game whichever direction wins:
 
-- **A tap just after a flick loses its click.** Chromium drops the click of a tap that follows a quick drag or a flick, so a Lock that waited for a click did nothing after the timeline had been flicked. In all three prototypes Lock now answers the finger lifting; the real build does the same for every control.
+- **A tap just after a flick loses its click.** Chromium drops the click of a tap that follows a quick drag or a flick, so a Lock that waited for a click did nothing after the timeline had been flicked. A's gaps had the same fault: the first tap after a flick chose nothing, even four seconds later. In all three prototypes every control the player taps now answers the finger lifting (`shared/tap.js`); the real build does the same.
 - **The category colours are stand-ins.** Sage was lightened so ink text reads on it (4.9:1), and every colour now takes either ink or paper text at 4.5:1 or better. Ochre is still too light to be a mark on paper (2.8:1, where 3:1 is the floor). The palette is chosen with the direction.
 
 ## 7. Outcome

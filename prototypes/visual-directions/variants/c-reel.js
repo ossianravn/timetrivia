@@ -5,6 +5,7 @@
 
 import { yearParts, esc, shareText } from '../shared/text.js';
 import { spring, tracker, project, rubber, reduced } from '../shared/spring.js';
+import { onTap, justTapped } from '../shared/tap.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const icon = (d, size = 28, w = 3) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -508,10 +509,14 @@ export default {
       if (lockDown === e.pointerId && e.target.closest('.lock:not(.verdict)')) lock();
       lockDown = null;
     }
+    // Lock pressed from a keyboard or a screen reader. The click that follows a tap on Play again
+    // can land on the new run's Lock, so that one is turned away.
     function onClick(e) {
-      const btn = e.target.closest('button');
+      if (!justTapped() && e.target.closest('.lock')) lock();
+    }
+    function onEndTap(e) {
+      const btn = e.target.closest('[data-act]');
       if (!btn) return;
-      if (btn.classList.contains('lock')) return lock();
       if (btn.dataset.act === 'again') return begin();
       if (btn.dataset.act === 'share') {
         const text = shareText(run.state, lang);
@@ -545,6 +550,7 @@ export default {
     root.addEventListener('wheel', onWheel, { passive: false });
     root.addEventListener('pointerdown', onLockDown);
     root.addEventListener('pointerup', onLockUp);
+    onTap(endEl, onEndTap);
     root.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey);
     const sizes = new ResizeObserver(measure);
