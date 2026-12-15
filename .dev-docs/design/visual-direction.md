@@ -2,7 +2,7 @@
 
 The brief for milestone M0 of [the PRD](../PRD.md): working prototypes of the play screen, on a phone, with movement and sound, from which Ossian picks one. The play screen is the whole game: a timeline, a card in hand, the lock, and what happens when the year shows.
 
-Status, 2026-12-15: the first three directions (sections 1 to 6) were turned down. Two new ones, the bloom and the shell, are built and wait for his pick (sections 8 to 10).
+Status, 2026-12-15: **Ossian picked the bloom.** The first three directions were turned down (sections 1 to 7), and the bloom and the shell were built to replace them (8 to 10). Section 11 says what the pick settles and what is left for the game itself.
 
 ## 1. Where it starts
 
@@ -144,7 +144,8 @@ A night garden, drawn on a canvas. **Time is one plant, and you drag along it.**
 - **Placing.** Drag up or down, or tap above or below. The stem opens at the chosen gap and the bud's tendril reaches into it. A hard flick pulls the view back while it flies.
 - **Right.** The bud opens on the stem and the year writes itself.
 - **Wrong.** A pale, drooping flower travels along the stem to its true place. One of the three fireflies round the bud goes out.
-- **The end.** The view pulls back until the whole plant is seen.
+- **The end.** The view pulls back until the whole plant is seen. Now and then one flower lights up and says its year.
+- **Looking back.** Touch the plant and the view flies in to that flower. Drag, flick or tap along it, and each flower shows its year, title and fact. "Whole plant" leads out again.
 - **What carries it.** Light, growth and mood.
 - **Its weakness.** Glowing flowers in the dark is a look people have met before, and only two to four years show at a time.
 
@@ -167,13 +168,26 @@ Both play a whole Endless run and a whole Daily by touch alone: choosing, holdin
 | | The bloom | The shell |
 | - | - | - |
 | One hard flick with 39 cards | About 10 cards | 10 to 13 cards |
-| Frame rate on the laptop's built-in graphics, 39 cards | 60 a second, at rest and in flight | 60 a second, also with the processor slowed four times |
+| Frame rate on the laptop's built-in graphics, 39 cards | 60 a second, at rest and in flight; 54 to 60 with the processor slowed four times | 60 a second, also with the processor slowed four times |
 | Work is done by | The processor and the graphics chip | Almost only the graphics chip |
 
 Both lower their own resolution if a phone cannot keep up.
 
-Left for a real phone: frame rate, how each feels under a thumb, how each sounds (the sound runs without errors, and nobody has listened to it), and iOS Safari. Not built in either: looking back through the timeline after a run, the wide-window layout, and the score of a friend.
+Left for a real phone: frame rate, how each feels under a thumb, how each sounds (the sound runs without errors, and nobody has listened to it), and iOS Safari. Not built in either: the wide-window layout, and the score of a friend. Looking back through the timeline was added to the bloom after the pick.
 
 ## 11. Outcome
 
-To be written when Ossian has tried the bloom and the shell.
+Ossian picked **the bloom** on 2026-12-15.
+
+What the pick settles:
+
+- **The look.** A night garden of light, five glowing colours on deep air, years in our own one-line numerals, words in Hanken Grotesk. The archive look from the notes is gone, and with it the question of a light and a dark version: the bloom is dark at the roots and dawn at the top.
+- **The way of placing.** Drag or tap to choose a gap, hold the bud to place. There is no Lock button.
+- **The direction of time.** Upward, on a phone and in a wide window. The notes' horizontal desktop timeline is gone.
+- **The card.** It is drawn as its flower. The notes' fixed place for a picture on every card has no counterpart here; if pictures come, their place is designed then.
+
+What the shell did better, for the game to learn from: it showed ten to twenty years at once, where the bloom shows two to four. The bloom answers part of that by pulling back while it flies.
+
+Left to do in the game itself: a real phone (frame rate, thumb, sound, iOS Safari), three cards of the same year side by side, the wide window, and the views round the play screen (Home, the Daily's result, the comparison), which should be places in the same garden.
+
+The prototypes stay in the repository as the reference for how the bloom looks and moves. The game is written fresh.

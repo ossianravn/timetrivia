@@ -2,7 +2,7 @@
 
 TimeTrivia is a history game for the phone. You are handed one card at a time (an invention, an event, a work of art) with its year hidden, and you put it where it belongs on a growing timeline. A right placement shows the year and stays. A wrong one costs a life and slides to its true place, so you see what it came after and before.
 
-Status, 2026-12-15: **draft 0.3.** The first milestone (M0, the feel) is under way: Ossian turned down the first three prototypes of the play screen, two new ones exist, and his pick is what closes it. The game itself is not built. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and five open questions that can wait.
+Status, 2026-12-15: **draft 0.4.** The first milestone (M0, the feel) is done: after turning down three prototypes of the play screen, Ossian picked **the bloom**, where time is one glowing plant (8.1). The game itself is not built; M1, Endless, is next. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with four smaller proposals and four open questions that can wait.
 
 Source: [the notes](notes.md). The approach follows the sibling apps Wassup, Sevens and What Player wherever it fits: the stack, the hosting, prototypes before features, and a card bank that is written by a model and read by the founder.
 
@@ -44,7 +44,7 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 
 - Pass-and-play on one phone, and live rooms (section 15, Later).
 - Accounts, an Everyone leaderboard, notifications.
-- Illustrated cards. The card is built with a place for an image from the start (CARD-6).
+- Illustrated cards. The fields for them are there from the start (CARD-6).
 - A timer, points for speed, day streaks.
 - Native apps.
 
@@ -65,11 +65,11 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 | - | - |
 | Card | One dated thing: a title, what the year marks, a clue, a category and a year |
 | Bank | Every card with status `kept` |
-| Timeline | The placed cards of a run, in order of year, each showing its year |
+| Timeline | The placed cards of a run, in order of year, each showing its year. On screen it is the plant, and each card is a flower on its stem |
 | Anchor | The one card already on the timeline when a run starts |
-| Hand card | The card waiting to be placed; its year is hidden |
+| Hand card | The card waiting to be placed; its year is hidden. On screen it is the bud |
 | Gap | A place a card can go: before the first card, between two neighbours, or after the last |
-| Lock | Committing the hand card to a gap; it cannot be changed |
+| Lock | Committing the hand card to a gap, by holding the bud; it cannot be changed |
 | Resolve | What follows a lock: the year appears, and the card stays or travels |
 | Miss | A wrong placement |
 | Run | One game from the anchor to its end |
@@ -83,15 +83,15 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 
 ## 5. How it plays
 
-**J1. A first run.** Someone opens the site. One card sits on the timeline, "Eiffel Tower · opened · 1889", and one is in hand: "Telephone · patented", with a line about its first words being a call for an assistant. There are two gaps, earlier and later. They tap earlier and lock. The year 1876 appears and the card stays. The next card arrives, and now there are three gaps.
+**J1. A first run.** Someone opens the site. One card sits on the timeline, "Eiffel Tower · opened · 1889", and one is in hand: "Telephone · patented", with a line about its first words being a call for an assistant. There are two gaps, earlier and later. They tap below the flower and hold the bud. It opens on the stem, the year 1876 writes itself, and the card stays. The next card arrives, and now there are three gaps.
 
-**J2. A miss.** The player puts a card after 1889. It belongs before 1876. The card is marked, one of three lives goes, and the card travels up the timeline to its place while the view follows it. The year stays on it.
+**J2. A miss.** The player puts a card after 1889. It belongs before 1876. The card is marked, one of three lives goes, and the card travels down the stem to its place while the view follows it. The year stays on it.
 
 **J3. The Daily.** Home shows today's Daily with one button. Ten cards, each placed and resolved, with no lives: all ten are played. The result is a row of ten squares, the count, and Share.
 
 **J4. Beating a result.** Jonas taps Mette's link in a chat: "Mette placed 8 of 10 on TimeTrivia #14". Play. He gets the same ten cards in the same order. At the end both rows of squares are side by side, and each card shows where each of them put it.
 
-**J5. Endless.** The player picks Inventions and plays until the third miss. The end shows how many they placed, their best, and the timeline they built to scroll back through. Play again is the main button.
+**J5. Endless.** The player picks Inventions and plays until the third miss. The end shows how many they placed, their best, and the plant they grew, which they can go into and look back through. Play again is the main button.
 
 ## 6. Functional requirements
 
@@ -100,25 +100,25 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 | Id | Requirement | Priority |
 | - | - | - |
 | PLAY-1 | A run starts with the anchor on the timeline, showing its title and year, and the first card in hand. | Must |
-| PLAY-2 | The hand card shows its title, what the year marks, its category and its clue. The place where the year will appear is already there, empty. | Must |
-| PLAY-3 | Every gap can be chosen: before the first card, between any two neighbours, after the last. On a phone each gap is a target of at least 44 points that is tapped; scrolling the timeline never chooses a gap. | Must |
-| PLAY-4 | **Choose, then lock.** Choosing a gap puts the hand card there as a preview, year still hidden. Choosing another gap moves it. A separate action locks it. A slipped thumb costs nothing. | Must |
-| PLAY-5 | The hand card stays in view while the timeline scrolls. | Must |
+| PLAY-2 | The hand card shows its title, what the year marks, its category and its clue. Nothing on it hints at the year. | Must |
+| PLAY-3 | Every gap can be chosen: before the first card, between any two neighbours, after the last. Dragging anywhere moves along the plant and the chosen gap follows; a tap above or below steps to a later or an earlier gap. The chosen gap always stands at the same height on the screen, opened up, with the bud's tendril reaching into it. | Must |
+| PLAY-4 | **Choose, then hold.** Choosing a gap costs nothing and can be changed freely. Holding the bud for 0.6 seconds locks the card; letting go early places nothing. A slipped thumb costs nothing. | Must |
+| PLAY-5 | The hand card stays in view while the player moves through time. | Must |
 | PLAY-6 | A placement is right when the card's year is no earlier than the card before the gap and no later than the card after it. Two cards with the same year are right in either order. | Must |
 | PLAY-7 | The first placement of a first visit has two gaps and needs no instructions. The game has no tutorial screen. | Must |
-| PLAY-8 | A timeline of 40 cards stays usable on a phone: placed cards take one compact row each, and any gap is reached in two flicks. | Must |
-| PLAY-9 | The hand card can also be dragged to a gap, which opens under it. Letting go previews it there (PLAY-4). | Should |
-| PLAY-10 | On a keyboard: arrow keys move the preview between gaps, Enter locks. | Should |
-| PLAY-11 | A placed card can be opened to read its clue and fact again. | Should |
+| PLAY-8 | A timeline of 40 cards stays usable on a phone: one hard flick carries about ten cards, the view pulls back while it flies so the way ahead can be seen, and either end is reached from the middle in two flicks. | Must |
+| PLAY-9 | Dropped with the list. The hand card was also to be dragged to a gap; in the bloom the tendril reaches there by itself. | – |
+| PLAY-10 | On a keyboard: arrow keys move between gaps, Enter locks. After a run, arrow keys walk along the plant and Escape shows the whole of it. | Should |
+| PLAY-11 | A placed card's fact can be read again. After a run this is looking back (END-4); during a run it is not offered, so nothing competes with the card in hand. | Should |
 
 ### 6.2 The resolve (REV)
 
 | Id | Requirement | Priority |
 | - | - | - |
-| REV-1 | After a lock the year appears on the card within one second, in the place kept for it. | Must |
-| REV-2 | Right: the card settles into the timeline with a short celebration in movement, sound and vibration. | Must |
-| REV-3 | Wrong: the card is marked where it was put, then travels to its true gap while the view follows it. It stays marked as a miss on the timeline for the rest of the run. | Must |
-| REV-4 | Nothing else on the screen moves when a year appears or a card settles: the year's place and the image's place have fixed sizes. | Must |
+| REV-1 | After a lock the year begins to write itself on the stem within one second, across from its flower. | Must |
+| REV-2 | Right: the bud opens into its flower and light runs along the stem, with sound and vibration. | Must |
+| REV-3 | Wrong: the flower opens pale where it was put, then travels along the stem to its true gap while the view follows it. It stays pale, as a miss, for the rest of the run. | Must |
+| REV-4 | What the player is reading does not move: once a title, a fact or a year has appeared, it stays where it is until the next card. | Must |
 | REV-5 | The next card is dealt when the resolve has finished. A tap during the resolve skips to its end. | Must |
 | REV-6 | Right and wrong are told apart by shape and position as well as colour. | Must |
 | REV-7 | The card's fact (one line about the thing) is shown with the year. | Should |
@@ -128,15 +128,16 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 | Id | Requirement | Priority |
 | - | - | - |
 | END-1 | The player chooses a deck: All mixed or one of the five categories. The last choice is remembered. | Must |
-| END-2 | A run has three lives, drawn on screen. A miss takes one. The run ends on the third miss. | Must |
+| END-2 | A run has three lives, drawn as three fireflies round the bud. A miss takes one. The run ends on the third miss. | Must |
 | END-3 | The run's score is the number of cards placed right (P4). The current number in a row is shown while it is three or more. | Must |
-| END-4 | The end shows the score, the best for that deck, and the timeline as built. Play again is the main action and starts a new run in one tap. | Must |
+| END-4 | The end shows the score, the best for that deck, and the whole plant as it was grown. Play again is the main action and starts a new run in one tap. | Must |
 | END-5 | The best score for each deck is kept on the device. A new best gets a larger moment than an ordinary end. | Must |
 | END-6 | A run that is left is still there on return, until it is finished or a new one is started. | Must |
 | END-7 | A player who places every card of a deck has finished it, and the run ends with its own moment. | Must |
 | END-8 | Endless works without a connection once the app and the deck have loaded. | Should |
 | END-9 | **Beat my run.** A finished run can be shared as a link. The recipient gets the same cards in the same order and sees how far the sender got. | Should |
 | END-10 | A deck mixed from several chosen categories. | Could |
+| END-11 | **Looking back.** Touching the whole plant goes in to the flower under the finger. From there the player moves along the plant as during play, and each flower shows its year, title and fact. One button leads out to the whole plant and the score. A tap meant to skip the last card never lands on the end screen. The same holds at the end of a Daily. | Must |
 
 ### 6.4 Daily (DLY)
 
@@ -175,7 +176,7 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 | HOME-2 | A first-time visitor can start either in one tap. Parts with nothing to show are absent. | Must |
 | SET-1 | Sound, vibration and movement each have a switch. Sound is off until first turned on. | Must |
 | SET-2 | Interface language, English or Danish (P6). A new browser starts in its own language. | Must |
-| SET-3 | Light and dark, following the phone unless chosen (O4). | Should |
+| SET-3 | The app has one look, the bloom's: dark at the roots, dawn at the top. It does not follow the phone's light or dark setting. | Should |
 
 ### 6.7 Dealing (DEAL)
 
@@ -196,6 +197,7 @@ Listed once here; tuned in M0 and M1.
 | - | - |
 | Lives in Endless | 3 |
 | Cards in a Daily | 1 anchor and 10 to place |
+| Holding the bud to lock | 0.6 seconds |
 | Title | At most 40 characters |
 | What the year marks | At most 24 characters |
 | Clue | One sentence, at most 110 characters |
@@ -215,13 +217,13 @@ The cards are the product, and a wrong year is the worst thing that can happen t
 | CARD-3 | The year is one that a general reference states plainly, and `source` links to where it does. An ancient or uncertain date carries a margin and is shown with "c.". | Must |
 | CARD-4 | The clue describes the thing and helps a player who has never heard of it. It contains no digit, year, decade or century, and does not date the card by naming a ruler, a war or a neighbour in time. | Must |
 | CARD-5 | Only cards with status `kept` are dealt. A card is kept by the operator after reading it in every language it ships in. | Must |
-| CARD-6 | The card's layout has a place for an image with a fixed shape. Without an image it holds the category's motif. A card with `imageUrl` fills that place and nothing else moves. | Must |
+| CARD-6 | Each card is drawn as a flower: the species and colour come from its category, the exact shape from the card, so a card always looks the same. `imageUrl` and `imagePrompt` stay in the schema, empty. Where an image would stand in the bloom is designed when images are (section 15, Later). | Must |
 | CARD-7 | Each card belongs to one category. A fact appears once in the bank (`factKey`). | Must |
 | CARD-8 | A card whose fact only lands in one country carries a culture tag and is dealt only to players in that language. | Could |
 
 ### 7.2 Categories (CAT)
 
-Five categories from the notes, plus All mixed: **Inventions**, **Science and space**, **World history**, **Art and culture**, **Everyday objects**. Each has a muted colour of its own and a motif. Inventions are machines and technologies; Everyday objects are things found in a home or a pocket. World history covers the world: no more than half of its cards come from Europe and North America.
+Five categories from the notes, plus All mixed: **Inventions**, **Science and space**, **World history**, **Art and culture**, **Everyday objects**. Each has a colour of light and a flower species of its own: gold, blue, coral, violet and jade, in that order. Inventions are machines and technologies; Everyday objects are things found in a home or a pocket. World history covers the world: no more than half of its cards come from Europe and North America.
 
 ### 7.3 Writing and checking (PIPE)
 
@@ -261,29 +263,27 @@ A played card can be dealt again: a card here is a memory to test, where a quiz 
 
 **The play screen is a world, not a page.** The notes' look, a curated museum archive in off-white, ink and serif, was built three ways (the rail, the wall, the reel) and Ossian turned all three down on 2026-12-15: the colours and typefaces were wrong, nothing in them gave awe, and they looked like mobile web pages. The bar he set is beautiful, connected and organic, with the potential to win a design award.
 
-What that means for every screen: the timeline is one living thing that grows as you play, the card in hand belongs to it, and there are no panels, cards in boxes or rows of buttons. Two lessons from the sibling apps still hold:
+**The game is the bloom**, Ossian's pick the same day over a second world, the shell. Time is one glowing plant in a night garden, rooted in the ancient and reaching into today's dawn, and the air changes colour on the way up. The stem is woven from five threads of light, one a category. Every card is a flower on it. The card in hand is a bud whose tendril reaches the gap you choose, and holding the bud lets it grow there. At the end of a run the view pulls back to the whole plant you grew.
 
-- **Cream cards on a cream page read as a web page.** It is point 6 of what went wrong on What Player, recorded in Sevens' design brief: white or cream cards, hairlines and grey secondary text look like a booking form. Every direction has to pass the same eight tests Sevens' did (three-skin, side-by-side, name-off, squint, across-the-room, thumb, eyes-closed, worst-case).
-- **The charm comes from type, drawing and the objects themselves.** The only number on a card is its year. Accession numbers, stamps, plate marks and catalogue codes stay out.
+What that means for every screen:
 
-Two worlds are built in `prototypes/visual-directions`, and Ossian picks on his own phone. The [design brief](design/visual-direction.md) describes them and how they are judged:
+- **One living thing.** The timeline is the plant, and the card in hand belongs to it. Home, the Daily's result and the comparison are places in the same garden, with no panels, cards in boxes or rows of buttons.
+- **Light means something.** Colour is the category. A pale flower is a miss. Light along the stem is a right answer.
+- **The charm comes from drawing and from the objects themselves.** The only number on a card is its year, drawn in the game's own one-line numerals. Accession numbers, stamps and catalogue codes stay out.
+- **The familiar is the risk.** Glowing flowers in the dark have been seen before. What makes this one ours is that the plant is the player's own run: every flower is a card they placed, and every pale one is a miss they can go back to.
+- **Every view passes the eight tests** Sevens' design brief sets (three-skin, side-by-side, name-off, squint, across-the-room, thumb, eyes-closed, worst-case).
 
-| Direction | The play screen is |
-| - | - |
-| D, the bloom | A night garden. Time is one plant, rooted in the ancient and reaching into today's dawn. Every card is a glowing flower; the card in hand is a bud whose tendril reaches the gap you choose |
-| E, the shell | A nautilus in pale water. Time is a spiral grown chamber by chamber, the oldest wound up in the middle. Every card is a pearl in its chamber; the thumb turns the shell like a dial, and each turn carries the view deeper into time or out of it |
-
-In both, a card is placed by holding it until it opens. There is no Lock button, and a short touch places nothing. PLAY-8's compact rows, LAY-1 and LAY-3 describe the notes' list and are rewritten for the direction that wins.
+The bloom plays whole runs in `prototypes/visual-directions`. The [design brief](design/visual-direction.md) has the five prototypes, why three were turned down, and what the pick settles.
 
 ### 8.2 Views
 
 | View | What it is |
 | - | - |
 | Home | Today's Daily and Endless |
-| Play | The timeline and the hand card; nothing else |
+| Play | The plant, the bud and the words of the card in hand; nothing else |
 | Daily result | The squares, the count, Share, the ten cards |
 | Comparison | Two results side by side |
-| Endless end | The score, the best, the timeline, Play again |
+| Endless end | The score, the best, the whole plant to look back through, Play again |
 | Result link | Who sent it, how they did, Play |
 | Settings | In a narrow column |
 | Cards page | The operator's |
@@ -294,11 +294,11 @@ Play has no tab bar, menu or header beyond the lives and a way out.
 
 | Id | Requirement | Priority |
 | - | - | - |
-| LAY-1 | Phone: the timeline runs vertically and scrolls; the hand card is docked within reach of the thumb. | Must |
+| LAY-1 | Phone: time runs upward, from the roots to the newest flower, and is dragged by the thumb from anywhere on the screen. The words of the hand card stand low on the screen with the bud under them, within reach of the thumb. | Must |
 | LAY-2 | A wide window is playable and well proportioned from the first release: the phone layout in a column of phone width. | Must |
-| LAY-3 | Desktop: the timeline runs horizontally with room around it, pans smoothly, and its gaps widen under the pointer (the notes' desktop layout). | Should |
+| LAY-3 | Desktop: the bloom fills a wide window, with more of the plant in view at once and the garden round it. Time still runs upward. This replaces the notes' horizontal timeline. | Should |
 
-LAY-3 comes after the Daily (M3): two timeline layouts double the movement work, and the phone is where the game is played and shared.
+LAY-3 comes after the Daily (M3): the phone is where the game is played and shared.
 
 ### 8.4 Platform baseline (EXP)
 
@@ -356,7 +356,8 @@ The same as Wassup, Sevens and What Player, so their code and deployment notes c
 | Data | SQLite (better-sqlite3, WAL), hand-written migrations |
 | Players | Better Auth's anonymous guests from the first Daily. Passkeys and email links later, as in Sevens |
 | Card writing | A script in `server`, on the AI SDK with Claude (Sonnet for writing and for the second reading), prompts as files. The game itself uses no model |
-| Movement | CSS transitions and the Web Animations API; a spring and gesture library only if the chosen direction needs one |
+| Play screen | One canvas, drawn by our own code as in the prototype: flowers and years are painted once and kept as pictures, and springs and gestures are our own. The words of the card in hand are HTML over it. React holds the views round it |
+| Movement elsewhere | CSS transitions and the Web Animations API |
 | Tests | `node --test` on the rules; screenshots at 390×844 and 360×640; a worst-case page |
 | Hosting | One Docker image through `docker-compose.yml`, deployed by Dokploy from `main` to the server the sibling apps run on, behind Cloudflare, data on a named volume, `/api/health`, hourly backup to R2 |
 | Development ports | App 4831, service 4832, prototypes 4833 |
@@ -391,10 +392,10 @@ Feel first, then the smallest thing that can be played, online after each slice.
 
 | Milestone | What exists at the end | Done when |
 | - | - | - |
-| M0 Feel | A short design brief, then three working prototypes of the play screen (place, lock, right, wrong, the end of a run) with movement and sound, on 40 hand-checked cards | Ossian has picked a direction on his own phone |
+| M0 Feel | A short design brief, then working prototypes of the play screen (place, lock, right, wrong, the end of a run) with movement and sound, on 40 hand-checked cards | **Done 2026-12-15:** five were built and Ossian picked the bloom |
 | M1 Endless | The app online: Endless in six decks, three lives, the best kept on the device, in the chosen direction, on 100 kept cards; the card script and the cards page | Ossian plays runs on his phone, and someone sent the address plays one unaided |
 | M2 Daily | Guests, the Daily, its result and share text, result links and the comparison, events recorded, backups; 250 cards | Two phones give the expected comparison, and a result pasted into a chat brings someone in |
-| M3 Reach | The desktop timeline, card statistics and reports, Beat my run, Endless offline, install, the Wikidata check; 400 cards | Every Must is met and a restore from backup has been tried |
+| M3 Reach | The wide layout, card statistics and reports, Beat my run, Endless offline, install, the Wikidata check; 400 cards | Every Must is met and a restore from backup has been tried |
 | M4 Pilot | Ten people for 14 days | The signals in section 2 are measured, and the next step is chosen: pass-and-play, live rooms, accounts and a leaderboard, or card images |
 
 ## 14. Risks
@@ -403,9 +404,10 @@ Feel first, then the smallest thing that can be played, online after each slice.
 | - | - | - |
 | A wrong year | One is enough to doubt all of them | A source on every card, a second reading, the Wikidata check, the founder reads every card, reports, DLY-10 |
 | A year that can be argued | "The zip" has three years; "c. 3500 BC" is a guess | The card names what the year marks (CARD-2); margins and DEAL-2 |
-| It reads as a web page | The archive look is close to the look that failed on What Player | M0 before any feature; three structures; the eight tests |
-| A long timeline on a phone | Success makes the game harder to handle | Compact rows (PLAY-8); it is the first worst case the prototypes are held to |
-| A slip costs a life | Tapping a gap while scrolling | Choose, then lock (PLAY-4) |
+| It reads as a web page | The first three prototypes did, and Home and the results still can | The bloom for play; every other view is a place in the same garden (8.1); the eight tests |
+| It runs slowly on an ordinary phone | The bloom is painted afresh sixty times a second | Pictures kept instead of redrawn; a phone that falls behind gets a lower resolution; measured on real phones early in M1 (NFR-3) |
+| A long timeline on a phone | Success makes the game harder to handle, and the bloom shows two to four years at a time | Long flicks, and a view that pulls back in flight (PLAY-8); tried with 39 cards |
+| A slip costs a life | A stray touch while moving through time | Choose, then hold (PLAY-4) |
 | The bank runs thin | A keen player sees 100 cards in a day | Cards can be dealt again; unseen first (DEAL-6); card writing at a few cents a batch; 400 by the pilot |
 | A result is copied | Years reach the browser (P2) | Comparison between friends only; the path to hidden years is kept open |
 | History told from one corner | A "world" timeline that is Europe and the United States | The rule in 7.2; counted on the cards page |
@@ -421,23 +423,23 @@ Feel first, then the smallest thing that can be played, online after each slice.
 | D1 | The game | Cards placed on a growing timeline: one anchor, a hand card with its year hidden, a miss travels to its true place, the same year is right on either side (the notes). |
 | D2 | Endless | Three lives, the best kept on the device (the notes' Solo Streak Mode). |
 | D3 | Categories | Inventions, Science and space, World history, Art and culture, Everyday objects, and All mixed (the notes). |
-| D4 | The card | The notes' fields, with `imageUrl` and `imagePrompt` empty and a fixed place for the image from the start. Typographic cards first. |
-| D5 | The phone layout | Open again. The notes' vertical list with a docked card was turned down with the first three prototypes (2026-12-15). M0 now chooses between the bloom and the shell (8.1). |
+| D4 | The card | The notes' fields, with `imageUrl` and `imagePrompt` empty. The notes' fixed place for an image went with the archive look; in the bloom a card is drawn as its flower (CARD-6). |
+| D5 | The play screen | **The bloom** (Ossian, 2026-12-15), over the shell, a nautilus turned like a dial. The notes' vertical list with a docked card was turned down with the first three prototypes the same day (8.1). |
 | D6 | The approach | The sibling apps' stack, hosting and way of working, as far as it fits (Ossian, 2026-12-14). |
 | P1 | The multiplayer of the MVP | The Daily with result links (Ossian, 2026-12-14), chosen over pass-and-play on one phone and live rooms, which the notes also offered. Nobody has to be online at the same time, it needs no live connection, and the result in a chat is how the game spreads. Pass-and-play and live rooms come after the pilot. |
 | P2 | Where the rules run | In the app (Ossian, 2026-12-14): a year shows the instant a card is locked, and Endless works offline. The service records each Daily lock and works the result out again (section 10). Years therefore reach the browser, and results are for comparing with friends. The two ways turned down: the service holding every year until the lock, and a mix where only the Daily waits for the service. Either comes back with an Everyone leaderboard. |
 | P3 | Lives in the Daily | None (Ossian, 2026-12-14): all ten cards are played and the result is the count. Everyone sees the same ten cards, so every card can be compared. |
 | P4 | The score in Endless | Every card placed right before the third miss (Ossian, 2026-12-14), with "in a row" as a flourish. A run of 12 right, a miss, 3 right, a miss and 8 right scores 23. The longest streak was turned down: after the first miss, the rest of a run would count only if it beat that streak. The mode is called Endless for that reason. |
+| P5 | Choose, then hold | Two steps for every placement: drag or tap to choose a gap, then hold the bud for 0.6 seconds. It came with the bloom (2026-12-15). |
 | P6 | Languages | English and Danish from the first batch of cards, written together as in Sevens (Ossian, 2026-12-14). |
 
 **Proposed, waiting for Ossian**
 
 | # | Decision | Proposal |
 | - | - | - |
-| P5 | Choose, then lock | Two steps for every placement (PLAY-4). Both directions now in play do it the same way: turn or drag to choose a gap, then hold the card for 0.6 seconds to place it. |
 | P7 | The clock | None. Knowing beats tapping fast, and the game stays calm. |
 | P8 | Checking years against Wikidata | As a flag on the cards page, never a gate (PIPE-4). |
-| P9 | The wide layout | Phone first; the horizontal desktop timeline in M3 (LAY-3). |
+| P9 | The wide layout | Phone first; the bloom in a wide window in M3 (LAY-3). |
 | P10 | The PRD as one file | Split it as Sevens did only if it grows. |
 
 **Open**
@@ -447,8 +449,7 @@ Feel first, then the smallest thing that can be played, online after each slice.
 | O1 | The name and the address. "TimeTrivia" is the working name; is there a domain, as with wassup.life and playsevens.app? |
 | O2 | The GitHub repository is public. That suits these documents. Should the card bank and the deployment notes live in it too, or does the repository go private before they arrive? |
 | O3 | A sixth category for film, music and games, where people have the strongest feel for dates? |
-| O4 | A dark variant of the archive look, or light only? |
-| O5 | Ten cards in a Daily: right, or is seven enough? To be felt in M0. |
+| O5 | Ten cards in a Daily: right, or is seven enough? To be felt in the bloom's Daily. |
 
 **Later, after the pilot**
 
