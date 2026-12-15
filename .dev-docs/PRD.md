@@ -2,7 +2,7 @@
 
 TimeTrivia is a history game for the phone. You are handed one card at a time (an invention, an event, a work of art) with its year hidden, and you put it where it belongs on a growing timeline. A right placement shows the year and stays. A wrong one costs a life and slides to its true place, so you see what it came after and before.
 
-Status, 2026-12-15: **draft 0.4.** The first milestone (M0, the feel) is done: after turning down three prototypes of the play screen, Ossian picked **the bloom**, where time is one glowing plant (8.1). The game itself is not built; M1, Endless, is next. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with four smaller proposals and four open questions that can wait.
+Status, 2026-12-15: **draft 0.5.** The first milestone (M0, the feel) is done: after turning down three prototypes of the play screen, Ossian picked **the bloom**, where time is one glowing plant (8.1). The second (M1, Endless) is under way: the game is built on the 40 prototype cards and is not online yet; the card script, the cards page and the 100 cards are missing. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and four open questions that can wait.
 
 Source: [the notes](notes.md). The approach follows the sibling apps Wassup, Sevens and What Player wherever it fits: the stack, the hosting, prototypes before features, and a card bank that is written by a model and read by the founder.
 
@@ -132,7 +132,7 @@ Requirements carry an id and a priority: **Must** (in the MVP), **Should** (in t
 | END-3 | The run's score is the number of cards placed right (P4). The current number in a row is shown while it is three or more. | Must |
 | END-4 | The end shows the score, the best for that deck, and the whole plant as it was grown. Play again is the main action and starts a new run in one tap. | Must |
 | END-5 | The best score for each deck is kept on the device. A new best gets a larger moment than an ordinary end. | Must |
-| END-6 | A run that is left is still there on return, until it is finished or a new one is started. | Must |
+| END-6 | A run that is left is still there on return, until it is finished or a new one is started. Each deck keeps its own, so choosing another deck loses nothing. | Must |
 | END-7 | A player who places every card of a deck has finished it, and the run ends with its own moment. | Must |
 | END-8 | Endless works without a connection once the app and the deck have loaded. | Should |
 | END-9 | **Beat my run.** A finished run can be shared as a link. The recipient gets the same cards in the same order and sees how far the sender got. | Should |
@@ -198,7 +198,7 @@ Listed once here; tuned in M0 and M1.
 | Lives in Endless | 3 |
 | Cards in a Daily | 1 anchor and 10 to place |
 | Holding the bud to lock | 0.6 seconds |
-| Title | At most 40 characters |
+| Title | At most 40 characters; a word over 18 letters carries a soft hyphen where it may break |
 | What the year marks | At most 24 characters |
 | Clue | One sentence, at most 110 characters |
 | Fact | At most 20 words |
@@ -235,7 +235,7 @@ The same small pipeline Sevens settled on after its first, heavier design was tu
 | PIPE-2 | Code checks each card: the lengths in 6.8, the clue rule in CARD-4, a whole-number year, a source link, both languages present, no repeated `factKey` or title. A card that fails is dropped. | Must |
 | PIPE-3 | A second reading by a model flags a card when the year looks wrong, the year could mark a different moment than the card says, the clue gives the date away, or the Danish differs from the English. A flag changes nothing. | Must |
 | PIPE-4 | Where a card names a Wikidata item, code compares the card's year with Wikidata's and flags a difference. A year is a fact that can be looked up for free, which most quiz questions are not (P8). | Should |
-| PIPE-5 | The bank is exported to one file in the repository, which is the backup and shows in git what changed (O2). | Must |
+| PIPE-5 | The bank is one file in the repository, so Git is its backup and shows what changed (P11, O2). | Must |
 
 ### 7.4 Operator tools (OPS)
 
@@ -279,7 +279,7 @@ The bloom plays whole runs in `prototypes/visual-directions`. The [design brief]
 
 | View | What it is |
 | - | - |
-| Home | Today's Daily and Endless |
+| Home | A plant with a flower for each deck; touching one chooses it, and the button plays it. The Daily joins it in M2 |
 | Play | The plant, the bud and the words of the card in hand; nothing else |
 | Daily result | The squares, the count, Share, the ten cards |
 | Comparison | Two results side by side |
@@ -295,8 +295,8 @@ Play has no tab bar, menu or header beyond the lives and a way out.
 | Id | Requirement | Priority |
 | - | - | - |
 | LAY-1 | Phone: time runs upward, from the roots to the newest flower, and is dragged by the thumb from anywhere on the screen. The words of the hand card stand low on the screen with the bud under them, within reach of the thumb. | Must |
-| LAY-2 | A wide window is playable and well proportioned from the first release: the phone layout in a column of phone width. | Must |
-| LAY-3 | Desktop: the bloom fills a wide window, with more of the plant in view at once and the garden round it. Time still runs upward. This replaces the notes' horizontal timeline. | Should |
+| LAY-2 | A wide window is playable and well proportioned from the first release: the garden fills the window, and the plant and the words keep to a column of about phone width. | Must |
+| LAY-3 | Desktop: more of the plant in view at once. Time still runs upward. This replaces the notes' horizontal timeline. | Should |
 
 LAY-3 comes after the Daily (M3): the phone is where the game is played and shared.
 
@@ -349,11 +349,12 @@ The same as Wassup, Sevens and What Player, so their code and deployment notes c
 
 | Part | Choice |
 | - | - |
-| Repository | npm workspaces: `shared`, `server`, `app`; `prototypes/` for the direction prototypes; `content/` for the exported bank; `.dev-docs/` for these documents |
+| Repository | npm workspaces: `shared`, `server`, `app`; `prototypes/` for the direction prototypes; `content/` for the bank; `.dev-docs/` for these documents |
 | Rules | A pure module in `shared`: is a placement right, the dealer, the margin rule, a Daily's result. Given the seed and the bank it always gives the same answer, which is what makes it testable and lets the app and the service share it |
 | Client | React 19, Vite, TypeScript, wouter; CSS variables in one token file |
 | Server | Hono on Node 24, running TypeScript directly; it serves the app, the API and the cards page |
-| Data | SQLite (better-sqlite3, WAL), hand-written migrations |
+| Cards | One file, `content/cards.jsonl`, a card a line. It is the bank, not an export: the card script and the cards page write to it, and Git keeps its history. The build puts the cards to be dealt into the app, with only what a run needs, so a run never waits for the network. A new card reaches players with the next deploy |
+| Data | None on the server in M1. SQLite (better-sqlite3, WAL) with hand-written migrations from M2, when there are guests and Dailies to store |
 | Players | Better Auth's anonymous guests from the first Daily. Passkeys and email links later, as in Sevens |
 | Card writing | A script in `server`, on the AI SDK with Claude (Sonnet for writing and for the second reading), prompts as files. The game itself uses no model |
 | Play screen | One canvas, drawn by our own code as in the prototype: flowers and years are painted once and kept as pictures, and springs and gestures are our own. The words of the card in hand are HTML over it. React holds the views round it |
@@ -364,9 +365,9 @@ The same as Wassup, Sevens and What Player, so their code and deployment notes c
 
 **Where the rules run (P2).** The app decides each placement itself, from a deck that includes the years, so a resolve is instant and Endless works offline. The service deals the Daily, records each Daily lock as it is made, and works the result out again with the same rules before it stores it. Years therefore reach the browser, as Wordle's answers did, and a result link is a comparison between friends. An Everyone leaderboard would need the service to hold the years until each lock; because the rules are one shared module, that is a change of transport.
 
-**Data, in outline:** card and card text per language, card statistics, daily (date, number, its fixed list), run and placement (the gap chosen for each card), result link, guest profile (name, language), report, event.
+**Data, in outline:** card statistics, daily (date, number, its fixed list), run and placement (the gap chosen for each card), result link, guest profile (name, language), report, event.
 
-**The service's calls, in outline:** the deck for Endless; today's Daily and my state in it; record a lock; a result link for any visitor; the comparison once the visitor has played; batched events; the cards page; health.
+**The service's calls, in outline:** today's Daily and my state in it; record a lock; a result link for any visitor; the comparison once the visitor has played; batched events; the cards page; health.
 
 ## 11. Measurement
 
@@ -441,6 +442,7 @@ Feel first, then the smallest thing that can be played, online after each slice.
 | P8 | Checking years against Wikidata | As a flag on the cards page, never a gate (PIPE-4). |
 | P9 | The wide layout | Phone first; the bloom in a wide window in M3 (LAY-3). |
 | P10 | The PRD as one file | Split it as Sevens did only if it grows. |
+| P11 | Where the cards live | In one file in the repository, built into the app, with no database before the Daily (section 10). Built this way in M1. The price: a corrected card needs a deploy to reach players. |
 
 **Open**
 
