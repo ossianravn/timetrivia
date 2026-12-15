@@ -1,0 +1,63 @@
+/* PROTOTYPE. Direction E, the shell: the words and the pearl in hand, over the two canvases. */
+
+.shell-e { --ink: #2c283e; position: absolute; inset: 0; overflow: hidden; touch-action: none; color: var(--ink); font-family: 'Hanken Grotesk', system-ui, sans-serif; background: #d9dde6; }
+.shell-e > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+.shell-e .words { position: absolute; left: 28px; right: 28px; bottom: 148px; pointer-events: none; text-align: center; }
+.shell-e .kind { margin: 0 0 6px; font-size: 14px; font-weight: 600; line-height: 1.2; color: color-mix(in oklab, var(--c) 62%, #201a34); }
+.shell-e h2 { margin: 0; font-size: 31px; font-weight: 350; line-height: 1.08; letter-spacing: -0.014em; text-wrap: balance; }
+.shell-e h2 em { font-style: normal; font-size: 17px; font-weight: 450; letter-spacing: 0; opacity: 0.8; white-space: nowrap; }
+.shell-e .clue { margin: 10px auto 0; max-width: 310px; font-size: 16.5px; font-weight: 450; line-height: 1.4; text-wrap: balance; }
+.shell-e .words > div { animation: shell-words 650ms 100ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes shell-words { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+
+/* The pearl under the thumb. */
+.shell-e .pearl { position: absolute; left: 50%; bottom: 22px; width: 108px; height: 108px; margin-left: -54px; border-radius: 50%; outline: none; touch-action: none; display: grid; place-items: center; transition: opacity 260ms, transform 320ms cubic-bezier(0.3, 0, 0.4, 1); }
+.shell-e .pearl::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 70%, white) 0%, transparent 68%); opacity: calc(0.28 + var(--charge) * 0.72); transform: scale(calc(1 + var(--charge) * 0.55)); }
+.shell-e .pearl i { position: relative; width: 74px; height: 74px; border-radius: 50%; transform: scale(calc(1 + var(--charge) * 0.1));
+  background:
+    radial-gradient(circle at 34% 26%, #fff 0 5%, rgba(255, 255, 255, 0.55) 12%, transparent 26%),
+    radial-gradient(circle at 70% 82%, color-mix(in srgb, var(--c) 50%, #bff3ff) 0%, transparent 42%),
+    radial-gradient(circle at 24% 72%, rgba(255, 205, 232, 0.75) 0%, transparent 40%),
+    radial-gradient(circle at 42% 34%, color-mix(in srgb, var(--c) 34%, white) 0%, color-mix(in srgb, var(--c) 72%, white) 46%, color-mix(in srgb, var(--c) 78%, #2c2350) 100%);
+  box-shadow: 0 16px 26px -8px color-mix(in srgb, var(--c) 45%, rgba(40, 30, 70, 0.6)), inset 0 0 14px rgba(255, 255, 255, 0.45); }
+.shell-e .pearl:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
+.shell-e.gone .pearl { opacity: 0; transform: translateY(-120px) scale(0.5); }
+.shell-e .hint { position: absolute; left: calc(50% + 66px); bottom: 65px; font-size: 16px; font-weight: 550; opacity: 0; transition: opacity 400ms; pointer-events: none; }
+.shell-e .hint.on { opacity: 1; }
+
+.shell-e .hud { position: absolute; left: 24px; right: 24px; bottom: 66px; height: 20px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.shell-e .score { font-size: 26px; font-weight: 350; line-height: 1; font-variant-numeric: tabular-nums; }
+.shell-e .lives { display: flex; gap: 8px; }
+.shell-e .lives i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 14%, #e9e2f0 45%, #b7abc9 100%); box-shadow: 0 3px 6px rgba(50, 40, 80, 0.3); transition: 500ms; }
+.shell-e .lives i.gone { background: none; box-shadow: inset 0 0 0 1.5px rgba(44, 40, 62, 0.45); transform: scale(0.8); }
+.shell-e .hud:has(.seeds) { left: 0; right: 0; bottom: auto; top: 20px; height: auto; justify-content: center; }
+.shell-e .seeds { display: flex; gap: 9px; padding: 9px 13px; border-radius: 20px; background: rgba(246, 243, 248, 0.66); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.shell-e .seeds i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(44, 40, 62, 0.32); }
+.shell-e .seeds i.right { background: radial-gradient(circle at 34% 28%, #fff 0 12%, color-mix(in srgb, var(--c) 60%, white) 46%, var(--c) 100%); box-shadow: none; }
+.shell-e .seeds i.miss, .shell-e .seeds i.near { box-shadow: inset 0 0 0 3.5px rgba(44, 40, 62, 0.5); }
+
+.shell-e .said, .shell-e .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shell-e.over .pearl { display: none; }
+.shell-e .fin { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 26px max(34px, env(safe-area-inset-bottom)); display: grid; justify-items: center; text-align: center; animation: shell-words 900ms 700ms both; }
+.shell-e .fin p { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.35; }
+.shell-e .fin .note { margin-top: 2px; opacity: 0.8; }
+.shell-e .fin .acts { display: flex; gap: 12px; margin-top: 22px; }
+.shell-e .fin button { min-height: 52px; padding: 0 28px; border-radius: 26px; font-size: 17px; font-weight: 600; background: rgba(255, 255, 255, 0.6); }
+.shell-e .fin button:first-child { background: var(--ink); color: #fff; }
+.shell-e .fin button:active { transform: scale(0.97); }
+
+@media (max-height: 700px) {
+  .shell-e .words { bottom: 110px; left: 20px; right: 20px; }
+  .shell-e .kind { margin-bottom: 3px; font-size: 13px; }
+  .shell-e h2 { font-size: 25px; }
+  .shell-e h2 em { font-size: 15px; }
+  .shell-e .clue { margin-top: 6px; font-size: 15px; line-height: 1.34; }
+  .shell-e .pearl { bottom: 4px; width: 96px; height: 96px; margin-left: -48px; }
+  .shell-e .pearl i { width: 64px; height: 64px; }
+  .shell-e .hint { bottom: 42px; }
+  .shell-e .hud { bottom: 44px; }
+}
+
+/* The prototype's own mark, dark on a light world. */
+body:has(.shell-e) #switcher .line::after { color: #2c283e; }

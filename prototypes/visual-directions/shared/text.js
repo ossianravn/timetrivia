@@ -3,6 +3,7 @@
 export const TEXT = {
   en: {
     lock: 'Lock',
+    hold: 'Hold',
     earlier: 'Earlier',
     later: 'Later',
     here: 'Here',
@@ -27,6 +28,7 @@ export const TEXT = {
   },
   da: {
     lock: 'Lås',
+    hold: 'Hold',
     earlier: 'Tidligere',
     later: 'Senere',
     here: 'Her',

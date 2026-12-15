@@ -11,8 +11,12 @@ const VARIANTS = {
   A: { file: 'a-rail', name: 'The rail' },
   B: { file: 'b-wall', name: 'The wall', wide: true }, // has a layout for a wide window
   C: { file: 'c-reel', name: 'The reel' },
+  D: { file: 'd-bloom', name: 'The bloom', immersive: true },
+  E: { file: 'e-shell', name: 'The shell', immersive: true },
 };
 const KEYS = Object.keys(VARIANTS);
+// A, B and C were turned down on 2026-12-15. They still open by address, and the bar no longer offers them.
+const OFFERED = KEYS.filter((k) => VARIANTS[k].immersive);
 const DECKS = ['all', 'inv', 'sci', 'his', 'art', 'obj'];
 const FILLS = [0, 12, 38];
 
@@ -30,7 +34,7 @@ function params() {
   const fill = Number(p.get('fill'));
   const seed = Number(p.get('seed'));
   return {
-    variant: KEYS.includes(v) ? v : 'A',
+    variant: KEYS.includes(v) ? v : 'D',
     mode: p.get('mode') === 'daily' ? 'daily' : 'endless',
     lang: p.get('lang') === 'da' ? 'da' : 'en',
     deck: DECKS.includes(p.get('deck')) ? p.get('deck') : 'all',
@@ -69,7 +73,7 @@ function drawBar() {
       <b>${s.variant}</b> ${v.name} <i>· prototype ${open ? '▴' : '▾'}</i>
     </button>
     <div class="sheet">
-      <div class="row"><span>Direction</span>${seg('variant', s.variant, KEYS.map((k) => [k, `${k} · ${VARIANTS[k].name}`]))}</div>
+      <div class="row"><span>Direction</span>${seg('variant', s.variant, OFFERED.map((k) => [k, VARIANTS[k].name]))}</div>
       <div class="row"><span>Mode</span>${seg('mode', s.mode, [['endless', 'Endless'], ['daily', 'Daily']])}</div>
       <div class="row"><span>Language</span>${seg('lang', s.lang, [['en', 'English'], ['da', 'Dansk']])}</div>
       <div class="row"><span>Start with</span>${seg('fill', s.fill, [[0, '1 card'], [12, '13'], [38, '39']])}</div>
@@ -108,6 +112,7 @@ async function mount() {
   const v = VARIANTS[s.variant];
   document.documentElement.lang = s.lang;
   document.documentElement.dataset.motion = s.motion;
+  document.body.classList.toggle('immersive', Boolean(v.immersive));
   document.body.classList.toggle('frame-window', Boolean(v.wide) && s.frame === 'window');
   // A stylesheet only fires `load` when its address changes, so a restart of the same direction does not wait for it.
   const href = `variants/${v.file}.css`;

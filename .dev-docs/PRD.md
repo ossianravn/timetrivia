@@ -2,7 +2,7 @@
 
 TimeTrivia is a history game for the phone. You are handed one card at a time (an invention, an event, a work of art) with its year hidden, and you put it where it belongs on a growing timeline. A right placement shows the year and stays. A wrong one costs a life and slides to its true place, so you see what it came after and before.
 
-Status, 2026-12-14: **draft 0.3.** The first milestone (M0, the feel) is under way: the design brief and three prototypes of the play screen exist, and Ossian's pick is what closes it. The game itself is not built. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and five open questions that can wait.
+Status, 2026-12-15: **draft 0.3.** The first milestone (M0, the feel) is under way: Ossian turned down the first three prototypes of the play screen, two new ones exist, and his pick is what closes it. The game itself is not built. Ossian has ruled on the five decisions that shape the game: the Daily with result links as the multiplayer, the rules running in the app, a Daily of ten cards with no lives, the Endless score, and English with Danish. Section 15 records them, with five smaller proposals and five open questions that can wait.
 
 Source: [the notes](notes.md). The approach follows the sibling apps Wassup, Sevens and What Player wherever it fits: the stack, the hosting, prototypes before features, and a card bank that is written by a model and read by the founder.
 
@@ -259,20 +259,21 @@ A played card can be dealt again: a card here is a memory to test, where a quiz 
 
 ### 8.1 Direction
 
-The notes give the look: a curated museum archive. Warm off-white surfaces, charcoal ink, an expressive serif for titles and years with a plain sans for the interface, and one muted colour per category. Phase 1 cards are typographic, with a category motif where an image will later go.
+**The play screen is a world, not a page.** The notes' look, a curated museum archive in off-white, ink and serif, was built three ways (the rail, the wall, the reel) and Ossian turned all three down on 2026-12-15: the colours and typefaces were wrong, nothing in them gave awe, and they looked like mobile web pages. The bar he set is beautiful, connected and organic, with the potential to win a design award.
 
-Two lessons from the sibling apps shape how that is built:
+What that means for every screen: the timeline is one living thing that grows as you play, the card in hand belongs to it, and there are no panels, cards in boxes or rows of buttons. Two lessons from the sibling apps still hold:
 
-- **Cream cards on a cream page read as a web page.** It is point 6 of what went wrong on What Player, recorded in Sevens' design brief: white or cream cards, hairlines and grey secondary text look like a booking form. The archive look has to pass the same eight tests Sevens' direction did (three-skin, side-by-side, name-off, squint, across-the-room, thumb, eyes-closed, worst-case).
+- **Cream cards on a cream page read as a web page.** It is point 6 of what went wrong on What Player, recorded in Sevens' design brief: white or cream cards, hairlines and grey secondary text look like a booking form. Every direction has to pass the same eight tests Sevens' did (three-skin, side-by-side, name-off, squint, across-the-room, thumb, eyes-closed, worst-case).
 - **The charm comes from type, drawing and the objects themselves.** The only number on a card is its year. Accession numbers, stamps, plate marks and catalogue codes stay out.
 
-So the look is a starting point, and the structure is what M0 settles: three working prototypes of the play screen that differ in how the timeline is held and how a card is placed, and Ossian picks one on his own phone. The [design brief](design/visual-direction.md) describes the three and how they are judged; all three are built in `prototypes/visual-directions`:
+Two worlds are built in `prototypes/visual-directions`, and Ossian picks on his own phone. The [design brief](design/visual-direction.md) describes them and how they are judged:
 
 | Direction | The play screen is |
 | - | - |
-| A, the rail | The notes' layout. The timeline is a ruled vertical list, the gaps between its rows are the buttons, and the hand card is an ink-black card docked at the bottom |
-| B, the wall | A gallery wall in the hand card's category colour. The timeline is a row of paper plates hung from a rail; the hand card is picked up and carried into the row, and the plates part under it |
-| C, the reel | Three bands: the card before the gap, the hand card, the card after it. Scrolling the timeline behind the hand card is choosing, and a strip down the edge shows the whole timeline |
+| D, the bloom | A night garden. Time is one plant, rooted in the ancient and reaching into today's dawn. Every card is a glowing flower; the card in hand is a bud whose tendril reaches the gap you choose |
+| E, the shell | A nautilus in pale water. Time is a spiral grown chamber by chamber, the oldest wound up in the middle. Every card is a pearl in its chamber; the thumb turns the shell like a dial, and each turn carries the view deeper into time or out of it |
+
+In both, a card is placed by holding it until it opens. There is no Lock button, and a short touch places nothing. PLAY-8's compact rows, LAY-1 and LAY-3 describe the notes' list and are rewritten for the direction that wins.
 
 ### 8.2 Views
 
@@ -374,7 +375,7 @@ First-party events, as in the sibling apps: run started (mode, deck), card locke
 
 | Skill | Used for |
 | - | - |
-| `prototype` | The three direction prototypes |
+| `prototype` | The direction prototypes |
 | `animate`, `review-animations`, `apple-design` | Every moment in FEEL-1; dragging and springs |
 | `mobile-native` | EXP-1 and EXP-2 |
 | `emil-design-eng`, `golden-ratio-ux` | Polish, type and spacing |
@@ -421,7 +422,7 @@ Feel first, then the smallest thing that can be played, online after each slice.
 | D2 | Endless | Three lives, the best kept on the device (the notes' Solo Streak Mode). |
 | D3 | Categories | Inventions, Science and space, World history, Art and culture, Everyday objects, and All mixed (the notes). |
 | D4 | The card | The notes' fields, with `imageUrl` and `imagePrompt` empty and a fixed place for the image from the start. Typographic cards first. |
-| D5 | The phone layout | A vertical timeline with gaps to tap and the hand card docked (the notes). M0 tests it against two other structures. |
+| D5 | The phone layout | Open again. The notes' vertical list with a docked card was turned down with the first three prototypes (2026-12-15). M0 now chooses between the bloom and the shell (8.1). |
 | D6 | The approach | The sibling apps' stack, hosting and way of working, as far as it fits (Ossian, 2026-12-14). |
 | P1 | The multiplayer of the MVP | The Daily with result links (Ossian, 2026-12-14), chosen over pass-and-play on one phone and live rooms, which the notes also offered. Nobody has to be online at the same time, it needs no live connection, and the result in a chat is how the game spreads. Pass-and-play and live rooms come after the pilot. |
 | P2 | Where the rules run | In the app (Ossian, 2026-12-14): a year shows the instant a card is locked, and Endless works offline. The service records each Daily lock and works the result out again (section 10). Years therefore reach the browser, and results are for comparing with friends. The two ways turned down: the service holding every year until the lock, and a mix where only the Daily waits for the service. Either comes back with an Everyone leaderboard. |
@@ -433,7 +434,7 @@ Feel first, then the smallest thing that can be played, online after each slice.
 
 | # | Decision | Proposal |
 | - | - | - |
-| P5 | Choose, then lock | Two steps for every placement (PLAY-4). The exact gesture is settled in M0. |
+| P5 | Choose, then lock | Two steps for every placement (PLAY-4). Both directions now in play do it the same way: turn or drag to choose a gap, then hold the card for 0.6 seconds to place it. |
 | P7 | The clock | None. Knowing beats tapping fast, and the game stays calm. |
 | P8 | Checking years against Wikidata | As a flag on the cards page, never a gate (PIPE-4). |
 | P9 | The wide layout | Phone first; the horizontal desktop timeline in M3 (LAY-3). |

@@ -6,6 +6,7 @@
 @font-face { font-family: 'Instrument Serif'; src: url('../fonts/InstrumentSerif.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Instrument Serif'; src: url('../fonts/InstrumentSerif-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: 'Source Serif 4'; src: url('../fonts/SourceSerif4.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url('../fonts/HankenGrotesk.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Instrument Sans'; src: url('../fonts/InstrumentSans.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
 
 :root {
@@ -67,5 +68,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #switcher .seg button { min-height: 32px; padding: 0 11px; border-radius: 7px; color: #cfc8bb; white-space: nowrap; }
 #switcher .seg button[aria-pressed='true'] { background: #f3eee4; color: #16130f; font-weight: 600; }
 #switcher .plain { min-height: 34px; padding: 0 14px; border-radius: 9px; background: #2a2520; color: #fff; }
+
+/* A world that fills the screen: the bar is a small mark in the corner, over it. */
+body.immersive #app { position: absolute; inset: 0; }
+body.immersive #switcher { position: absolute; top: 0; left: 0; right: 0; height: 0; background: none; }
+body.immersive #switcher .line { width: 44px; height: 44px; font-size: 0; gap: 0; padding: 0; opacity: 0.5; }
+body.immersive #switcher .line::after { content: '···'; font-size: 20px; letter-spacing: 1px; color: #fff; }
+body.immersive #switcher .sheet { top: 44px; left: 10px; right: 10px; border-radius: 18px; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

@@ -1,8 +1,8 @@
-# TimeTrivia: the play screen, three directions
+# TimeTrivia: the play screen
 
-The brief for milestone M0 of [the PRD](../PRD.md): three working prototypes of the play screen, on a phone, with movement and sound, from which Ossian picks one. The play screen is the whole game: a timeline, a card in hand, the lock, and what happens when the year shows.
+The brief for milestone M0 of [the PRD](../PRD.md): working prototypes of the play screen, on a phone, with movement and sound, from which Ossian picks one. The play screen is the whole game: a timeline, a card in hand, the lock, and what happens when the year shows.
 
-Status, 2026-12-14: the three directions are built as prototypes in `prototypes/visual-directions/`. Section 7 is for the outcome.
+Status, 2026-12-15: the first three directions (sections 1 to 6) were turned down. Two new ones, the bloom and the shell, are built and wait for his pick (sections 8 to 10).
 
 ## 1. Where it starts
 
@@ -98,7 +98,7 @@ The eight tests from Sevens' brief, for this game:
 python prototypes/serve.py
 ```
 
-Port 4833. The dark line at the top of the screen opens the prototype's switches: direction, Endless or Daily, English or Danish, a timeline that starts with 1, 13 or 39 cards, sound, and reduced movement. The same switches are in the address: `?variant=B&mode=daily&lang=da&fill=38&sound=1`.
+Port 4833. The three dots in the top left corner open the prototype's switches: direction, Endless or Daily, English or Danish, a timeline that starts with 1, 13 or 39 cards, sound, and reduced movement. The same switches are in the address: `?variant=E&mode=daily&lang=da&fill=38&sound=1`. The first three directions are no longer in the switches and open by address only (`?variant=A`, `B` or `C`).
 
 ## 6. What building them showed
 
@@ -117,6 +117,63 @@ Two findings that belong to the game whichever direction wins:
 - **A tap just after a flick loses its click.** Chromium drops the click of a tap that follows a quick drag or a flick, so a Lock that waited for a click did nothing after the timeline had been flicked. A's gaps had the same fault: the first tap after a flick chose nothing, even four seconds later. In all three prototypes every control the player taps now answers the finger lifting (`shared/tap.js`); the real build does the same.
 - **The category colours are stand-ins.** Sage was lightened so ink text reads on it (4.9:1), and every colour now takes either ink or paper text at 4.5:1 or better. Ochre is still too light to be a mark on paper (2.8:1, where 3:1 is the floor). The palette is chosen with the direction.
 
-## 7. Outcome
+## 7. Outcome of the first three
 
-To be written when Ossian has tried them on his phone.
+Ossian turned down all three on 2026-12-15: the colours and typefaces were wrong, nothing in them gave awe, and they looked like mobile web pages instead of a game. He asked for something beautiful, connected and organic, with the potential to win a design award.
+
+What went wrong is in section 1. It saw that cream cards on cream paper read as a web page, and then kept the paper, the ink and the serifs as the shared ground. The three differed in structure and were still all made of boxes with text in them.
+
+## 8. What the new directions share
+
+- **Time is one living thing.** The timeline is not a list of cards. It is a single body that grows with every placement, and at the end of a run the whole of it is shown.
+- **The card in hand belongs to it.** It is the same matter as the timeline: a bud for a plant, a pearl for a shell.
+- **No boxes.** No cards, panels, bars or button rows. Words stand straight on the world.
+- **Hold to place.** Dragging or tapping chooses a gap. Holding the card for 0.6 seconds places it, and it opens under the thumb while it is held. Letting go early places nothing.
+- **Colour means category.** Gold, blue, coral, violet and jade, the same five in both. A missed card loses its colour and keeps its place.
+- **The year grows in.** Years are drawn in numerals of our own, one line each, so they can be written in front of the player. Words are set in Hanken Grotesk.
+
+They share no layout, light, material or gesture. The code is `shared/` as before, plus `shared/filament.js` (the numerals) and `shared/tap.js`.
+
+## 9. The two worlds
+
+### D, the bloom
+
+A night garden, drawn on a canvas. **Time is one plant, and you drag along it.**
+
+- **Structure.** The ancient is by the roots in dark earth, today is at the top in dawn light, and the air changes colour on the way. The stem is five threads, one for each category. Every card is a flower, with its own species for each category.
+- **Placing.** Drag up or down, or tap above or below. The stem opens at the chosen gap and the bud's tendril reaches into it. A hard flick pulls the view back while it flies.
+- **Right.** The bud opens on the stem and the year writes itself.
+- **Wrong.** A pale, drooping flower travels along the stem to its true place. One of the three fireflies round the bud goes out.
+- **The end.** The view pulls back until the whole plant is seen.
+- **What carries it.** Light, growth and mood.
+- **Its weakness.** Glowing flowers in the dark is a look people have met before, and only two to four years show at a time.
+
+### E, the shell
+
+A nautilus in pale water, drawn by one shader. **Time is a spiral, and you turn it like a dial.**
+
+- **Structure.** The oldest lies wound up in the middle and the newest is out at the edge, where the shell is still open. Each card is a pearl in its own chamber. A spiral like this looks the same at every size, so turning it is also an endless zoom: the two chambers beside the gap are always the same size, whether the timeline holds two cards or forty.
+- **Placing.** Turn the shell with the thumb, anywhere on the screen, or tap to one side. The walls part at the chosen gap and it glows in the card's colour.
+- **Right.** A new chamber grows, the year writes itself, and light runs round the spiral.
+- **Wrong.** The chamber closes, the shell turns to where the card belongs, and a grey chamber opens there. One of three small pearls is lost.
+- **The end.** The shell shrinks until the whole of it is seen.
+- **What carries it.** The idea itself: the way the shell grows is the game. Ten to twenty years are readable at once.
+- **Its weakness.** The chambers later than the gap soon run off the right edge, so the past is easier to survey than the future.
+
+## 10. What building the two showed
+
+Both play a whole Endless run and a whole Daily by touch alone: choosing, holding, Share and Play again, in English and Danish, with sound on and with reduced movement, with no errors. That was in a phone-sized headless browser (412×915, 390×844 and 360×640).
+
+| | The bloom | The shell |
+| - | - | - |
+| One hard flick with 39 cards | About 10 cards | 10 to 13 cards |
+| Frame rate on the laptop's built-in graphics, 39 cards | 60 a second, at rest and in flight | 60 a second, also with the processor slowed four times |
+| Work is done by | The processor and the graphics chip | Almost only the graphics chip |
+
+Both lower their own resolution if a phone cannot keep up.
+
+Left for a real phone: frame rate, how each feels under a thumb, how each sounds (the sound runs without errors, and nobody has listened to it), and iOS Safari. Not built in either: looking back through the timeline after a run, the wide-window layout, and the score of a friend.
+
+## 11. Outcome
+
+To be written when Ossian has tried the bloom and the shell.
