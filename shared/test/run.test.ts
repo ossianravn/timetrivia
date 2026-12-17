@@ -27,6 +27,13 @@ test("every card in the bank passes the checks, and none is there twice", () => 
   for (const key of ["id", "factKey"] as const) assert.equal(new Set(bank.map((card) => card[key])).size, bank.length, `a ${key} is repeated`);
 });
 
+test("a clue that names a decade or a century is caught in both languages", () => {
+  const withClue = (lang: "en" | "da", clue: string): BankCard => ({ ...bank[0]!, [lang]: { ...bank[0]![lang], clue } });
+  for (const clue of ["It was built in the last century.", "Decades of work went into it."]) assert.equal(checkCard(withClue("en", clue)).length, 1, clue);
+  for (const clue of ["Det skete for et årti siden.", "Den blev bygget i det forrige århundrede.", "Den var årtier undervejs."]) assert.equal(checkCard(withClue("da", clue)).length, 1, clue);
+  assert.deepEqual(checkCard(withClue("da", "En sygdom havde dræbt i årtusinder.")), []);
+});
+
 test("the same seed gives the same cards, whatever the player does", () => {
   for (const deck of DECKS) {
     const right = playOut(createRun({ cards, deck, seed: 7 }));

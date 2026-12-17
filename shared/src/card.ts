@@ -72,7 +72,8 @@ export function checkCard(card: BankCard): string[] {
     if (words > LIMITS.factWords) say(`${lang}.fact is ${words} words, over ${LIMITS.factWords}`);
     // CARD-4: the clue may not date the card.
     if (/\d/.test(text.clue)) say(`${lang}.clue has a digit`);
-    if (/\b(century|decade|årti|århundred\w*)\b/i.test(text.clue)) say(`${lang}.clue names a century or a decade`);
+    // \p{L}, not \b: a word boundary does not see a word that starts with å.
+    if (/(?<!\p{L})(centur(y|ies)|decades?|årti\p{L}*|århundred\p{L}*)(?!\p{L})/iu.test(text.clue)) say(`${lang}.clue names a century or a decade`);
   }
   return problems;
 }
