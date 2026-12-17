@@ -68,9 +68,12 @@ test("the third miss ends the run, and the score is every card placed right", ()
 });
 
 test("placing every card finishes the deck", () => {
+  // No two everyday objects are too close to share a timeline, so the whole deck is dealt: one card to start and the rest to place.
+  const deck = cards.filter((card) => card.category === "obj");
+  assert.ok(deck.every((a) => deck.every((b) => a === b || !tooClose(a, b))));
   const run = createRun({ cards, deck: "obj", seed: 1 });
   playOut(run);
-  assert.deepEqual([run.state.over, run.state.deckDone, run.state.lives, run.state.score], [true, true, LIVES, 7]);
+  assert.deepEqual([run.state.over, run.state.deckDone, run.state.lives, run.state.score], [true, true, LIVES, deck.length - 1]);
 });
 
 test("a run starts with well-known cards", () => {
