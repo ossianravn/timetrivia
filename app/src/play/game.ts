@@ -324,7 +324,9 @@ export function createGame(root: HTMLElement, canvas: HTMLCanvasElement, sound: 
       if (mine !== turn || s.view !== "whole") return;
       const speed = Math.max(5, s.flowers.length / 1.6);
       s.pulses.push({ p: 0, r: 0, speed, power: 1.6 });
-      if (great && !s.calm) s.flowers.forEach((n, i) => setTimeout(() => { if (mine === turn && n.x !== undefined) s.burst(n.x, n.y!, n.miss ? "lost" : n.species, 14, 0.7); }, (i / speed) * 1000));
+      // A large plant shares one shower of sparks among its flowers: a full one from each would hide them in light.
+      const each = Math.max(3, Math.round(14 * Math.min(1, 64 / s.flowers.length)));
+      if (great && !s.calm) s.flowers.forEach((n, i) => setTimeout(() => { if (mine === turn && n.x !== undefined) s.burst(n.x, n.y!, n.miss ? "lost" : n.species, each, 0.7); }, (i / speed) * 1000));
     }, 900);
   }
 

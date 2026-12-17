@@ -8,6 +8,18 @@ import { ROOT, yearColor, type Flower, type Scene } from "./scene.ts";
 
 const FONT = '"Hanken Grotesk", system-ui, sans-serif';
 
+/**
+ * Sets the colour and width of a line. One wider than a pixel costs many times one that is not, so
+ * while a large plant moves (`draft`) a thin line is drawn a pixel wide and as much stronger: the same
+ * light, a little crisper. At rest the plant is painted as it is.
+ */
+function line(s: Scene, color: RGB, alpha: number, width: number) {
+  const pixels = width * s.D;
+  const thin = s.draft && pixels > 1 && pixels < 2.4;
+  s.c.strokeStyle = rgba(color, thin ? Math.min(1, alpha * pixels) : alpha);
+  s.c.lineWidth = thin ? 0.999 / s.D : width;
+}
+
 /** Leaves are drawn before the stem, so it runs in front of them. */
 export function drawLeaves(s: Scene, time: number) {
   const { c, S, zoom, calm } = s;
@@ -55,7 +67,8 @@ export function drawStem(s: Scene, time: number) {
   const seen = (s.H / (s.S * zoom)) * 1.1;
   const from = Math.max(ROOT, s.cam - seen);
   const to = Math.min(s.tip, s.cam + seen);
-  const step = clamp(0.045 / Math.sqrt(zoom), 0.045, 0.14);
+  // On the move, a large plant's stem has no two points closer than one point of the screen.
+  const step = Math.max(clamp(0.045 / Math.sqrt(zoom), 0.045, 0.14), s.draft ? 1 / (s.S * zoom) : 0);
   const points: { p: number; x: number; y: number; thin: number }[] = [];
   for (let p = from; p <= to + step * 0.5; p += step) {
     const q = Math.min(p, to);
@@ -95,8 +108,7 @@ export function drawStem(s: Scene, time: number) {
       const phase = (k / 5) * 6.283 + (main ? 0 : 0.6) + flow;
       const out = w * (main ? 1 : 1.25);
       let drawing = false;
-      c.strokeStyle = rgba(color, (front ? 0.92 : 0.26) * (main ? 1 : 0.36));
-      c.lineWidth = (main ? 1.45 : 0.7) * Math.max(0.62, zoom ** 0.36);
+      line(s, color, (front ? 0.92 : 0.26) * (main ? 1 : 0.36), (main ? 1.45 : 0.7) * Math.max(0.62, zoom ** 0.36));
       c.beginPath();
       for (const q of points) {
         const a = q.p * (main ? 4.1 : 6.3) + phase;
@@ -115,6 +127,7 @@ export function drawRoots(s: Scene, time: number) {
   const y0 = s.yOf(ROOT);
   if (y0 > s.H + 60) return;
   const x0 = s.xOf(ROOT, time);
+  c.lineCap = "round";
   c.globalCompositeOperation = "lighter";
   for (let i = 0; i < 13; i++) {
     const a = (i / 12 - 0.5) * 2.5;
@@ -124,8 +137,7 @@ export function drawRoots(s: Scene, time: number) {
     let y = y0 - 4;
     let dir = a * 0.34;
     for (let j = 0; j < 12; j++) {
-      c.strokeStyle = rgba(color, 0.5 * (1 - j / 12) ** 1.3);
-      c.lineWidth = Math.max(0.5, 1.7 * (1 - j / 13)) * Math.max(0.6, zoom ** 0.4);
+      line(s, color, 0.5 * (1 - j / 12) ** 1.3, Math.max(0.5, 1.7 * (1 - j / 13)) * Math.max(0.6, zoom ** 0.4));
       c.beginPath();
       c.moveTo(x, y);
       dir = lerp(dir, a, 0.2) + Math.sin(j * 1.7 + i * 2.1) * 0.22;
@@ -180,8 +192,7 @@ export function drawFlower(s: Scene, n: Flower, time: number) {
   const hue = n.miss ? HUE.lost : HUE[n.species];
   // The flower's own thread leaves the stem and bends out to it.
   for (let k = 0; k < 3; k++) {
-    c.strokeStyle = rgba(mix(hue.mid, [150, 230, 196], lerp(0.4, 0.72, away)), (k ? 0.34 : 0.95) * lerp(1, 0.62, away));
-    c.lineWidth = k ? 0.7 : 1.6 * Math.max(0.55, zoom ** 0.36);
+    line(s, mix(hue.mid, [150, 230, 196], lerp(0.4, 0.72, away)), (k ? 0.34 : 0.95) * lerp(1, 0.62, away), k ? 0.7 : 1.6 * Math.max(0.55, zoom ** 0.36));
     const rise = stemY - y;
     c.beginPath();
     c.moveTo(stemX + k * n.side, stemY);

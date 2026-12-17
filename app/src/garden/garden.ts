@@ -6,6 +6,12 @@ import { createWhisper, drawFlower, drawLabel, drawLeaves, drawPulses, drawRoots
 import { NEAR, Scene } from "./scene.ts";
 import { createSky } from "./sky.ts";
 
+/** More flowers than this, all in view, cost more than a frame has. Such a plant is helped: see `still`. */
+const MANY = 64;
+/** How many flowers of a still picture are painted in one frame, and how long one picture takes to give way to the next. */
+const PART = 40;
+const GIVE = 220;
+
 export interface Garden {
   scene: Scene;
   /** When the plant was last shown whole; the first hint that it can be touched comes a while after. */
@@ -33,11 +39,20 @@ export function createGarden(canvas: HTMLCanvasElement, root: HTMLElement, befor
   let frames = 0;
   let slow = 0;
   let counted = { at: 0, frames: 0 };
+  // A large plant seen whole and at rest is not painted every frame. It is painted a part each frame
+  // onto a picture of its own, sky and all, exactly as it would be here, and the picture shown gives
+  // way softly to the next. Its slow swaying needs no more, and the frame is left to everything else.
+  const stills = [0, 1].map(() => document.createElement("canvas").getContext("2d", { alpha: false })!);
+  /** `shown` is the picture on screen, `since` when it began to show, `at` the next flower to paint on the other (-1: not begun). */
+  const still = { on: false, shown: 0, since: 0, at: -1, time: 0 };
+  let ends = [0, 0];
+  let quiet = 0;
 
   function measure() {
     const box = root.getBoundingClientRect();
     if (!box.width || !box.height) return;
     measured = true;
+    still.on = false;
     s.measure(box.width, box.height, window.devicePixelRatio || 1);
     sky.measure();
     root.style.setProperty("--col", `${s.W}px`);
@@ -83,18 +98,76 @@ export function createGarden(canvas: HTMLCanvasElement, root: HTMLElement, befor
     s.pulses = s.pulses.filter((q) => q.power > 0.03);
     for (const n of s.flowers) if (!n.travels) n.p = ease(n.p, n.at, 7);
     s.sort();
+    // How long the plant has stood still on the screen, by its two ends.
+    const now_ = [s.yOf(0), s.yOf(s.flowers.length - 1)];
+    quiet = Math.max(Math.abs(now_[0] - ends[0]), Math.abs(now_[1] - ends[1])) < 1.5 * dt ? quiet + 1 : 0;
+    ends = now_;
+  }
+
+  /** Whether the plant is large, seen whole, and the same from one frame to the next but for its swaying. */
+  function resting() {
+    const n = s.flowers.length;
+    if (s.view !== "whole" || n <= MANY || quiet < 8 || s.shiver) return false;
+    // Not while a light runs through its flowers, or one of them is still opening.
+    return s.pulses.every((q) => q.r > Math.max(q.p, n - 1 - q.p) + 2) && s.flowers.every((f) => f.open >= 0.999 && !f.travels);
+  }
+
+  /** The sky and the plant up to its flowers, which follow one by one. */
+  function plant(time: number) {
+    sky.air(time);
+    drawRoots(s, time);
+    drawLeaves(s, time);
+    drawStem(s, time);
+    drawTip(s, time);
+  }
+
+  function showStill(now: number) {
+    const other = stills[1 - still.shown];
+    if (now - still.since >= GIVE) {
+      s.onto(other, () => {
+        other.setTransform(s.D, 0, 0, s.D, s.X * s.D, 0);
+        if (still.at < 0) {
+          still.time = now / 1000;
+          plant(still.time);
+          still.at = 0;
+        } else {
+          const to = Math.min(s.flowers.length, still.at + PART);
+          for (let i = still.at; i < to; i++) drawFlower(s, s.flowers[i], still.time);
+          still.at = to;
+        }
+      });
+      if (still.at >= s.flowers.length) Object.assign(still, { shown: 1 - still.shown, since: now, at: -1 });
+    }
+    const given = Math.min(1, (now - still.since) / GIVE);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    if (given < 1) c.drawImage(stills[1 - still.shown].canvas, 0, 0);
+    c.globalAlpha = given;
+    c.drawImage(stills[still.shown].canvas, 0, 0);
+    c.globalAlpha = 1;
+    c.setTransform(s.D, 0, 0, s.D, s.X * s.D, 0);
   }
 
   function draw(now: number, dt: number) {
     const time = now / 1000;
     s.prepare();
     c.setTransform(s.D, 0, 0, s.D, s.X * s.D, 0);
-    sky.air(time);
-    drawRoots(s, time);
-    drawLeaves(s, time);
-    drawStem(s, time);
-    drawTip(s, time);
-    for (const n of s.flowers) drawFlower(s, n, time);
+    if (still.on && !resting()) still.on = false;
+    // Back in a run or at Home, the two pictures give their memory back.
+    if (!s.over) for (const { canvas } of stills) if (canvas.width) canvas.width = canvas.height = 0;
+    if (still.on) showStill(now);
+    else {
+      s.draft = s.flowers.length > MANY && s.away > 0.95;
+      plant(time);
+      for (const n of s.flowers) drawFlower(s, n, time);
+      s.draft = false;
+      if (resting()) {
+        // It has come to rest: this frame is the first still picture, and the next is painted in full.
+        for (const { canvas } of stills) if (canvas.width !== s.canvas.width || canvas.height !== s.canvas.height) { canvas.width = s.canvas.width; canvas.height = s.canvas.height; }
+        stills[0].setTransform(1, 0, 0, 1, 0, 0);
+        stills[0].drawImage(s.canvas, 0, 0);
+        Object.assign(still, { on: true, shown: 0, since: now - GIVE, at: -1 });
+      }
+    }
     drawPulses(s, time);
     for (const n of s.flowers) drawLabel(s, n, time, false);
     sky.near(time);

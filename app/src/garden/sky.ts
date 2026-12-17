@@ -77,10 +77,11 @@ export function createSky(s: Scene) {
         sky.globalAlpha = i ? 0.13 : 0.16;
         for (const xx of [x - w, x]) for (let yy = y - h; yy < H; yy += h) sky.drawImage(el, 2, 2, el.width - 4, el.height - 4, xx, yy, w, h);
       });
-      c.imageSmoothingQuality = "medium";
+      // Onto whatever is being painted: the window, or the picture of a plant at rest.
+      s.c.imageSmoothingQuality = "medium";
       // A little past the edges: smoothing thins the picture's outermost row.
-      c.drawImage(small, -s.X - 3, -3, full + 6, H + 6);
-      c.imageSmoothingQuality = "low";
+      s.c.drawImage(small, -s.X - 3, -3, full + 6, H + 6);
+      s.c.imageSmoothingQuality = "low";
     },
 
     /** Flowers close to the eye, out of focus, moving faster than the plant. */

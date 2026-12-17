@@ -49,7 +49,8 @@ export interface Firefly { x: number; y: number; vx: number; gone: number }
 type Kept = [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement];
 
 export class Scene {
-  readonly c: CanvasRenderingContext2D;
+  /** What is being painted on: the window's canvas, or for a while another (`onto`). */
+  c: CanvasRenderingContext2D;
   // The window, in points.
   W = 390;
   H = 844;
@@ -100,6 +101,8 @@ export class Scene {
   sparks: { x: number; y: number; vx: number; vy: number; r: number; life: number; span: number; light: Light }[] = [];
 
   calm = reduced();
+  /** A large plant on the move is drawn with thinner lines, which cost far less (`line` in plant.ts). */
+  draft = false;
   private kept = new Map<string, Kept>();
   private glow: Record<Light, HTMLCanvasElement>;
   private inOrder: Flower[] = [];
@@ -117,6 +120,7 @@ export class Scene {
   get keepsYears() { return this.zoomTo >= 0.46; }
 
   measure(width: number, height: number, density: number) {
+    const before = [this.W, this.S, this.D];
     this.H = height;
     this.W = Math.min(width, clamp(height * 0.54, 360, 460));
     this.X = (width - this.W) / 2;
@@ -126,7 +130,9 @@ export class Scene {
     this.canvas.height = Math.round(height * this.D);
     this.S = clamp(height * 0.182, 116, 156);
     this.FY = height * (this.small ? 0.335 : 0.35);
-    this.kept.clear();
+    // Pictures painted for another size are painted again. Ones that are only finer than now needed are
+    // kept: a phone that has fallen behind must not stop to paint every flower once more.
+    if (this.W !== before[0] || this.S !== before[1] || this.D > before[2]) this.kept.clear();
   }
 
   // ----- where things are -----
@@ -189,6 +195,13 @@ export class Scene {
     return lerp(62, 26 + crown * own * clamp(this.flowers.length * 8.5, 40, 128), this.away) * (this.W / 390);
   }
   get bud(): [x: number, y: number] { return [this.W * 0.5, this.H - (this.small ? 58 : 76)]; }
+
+  /** Paints on another canvas, as it would be painted here. */
+  onto(other: CanvasRenderingContext2D, paint: () => void) {
+    const here = this.c;
+    this.c = other;
+    try { paint(); } finally { this.c = here; }
+  }
 
   // ----- pictures painted once and kept -----
 
